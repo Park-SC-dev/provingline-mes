@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua.Server" />
+    <ProjectReference Include="..\ProvingLine.Contracts\ProvingLine.Contracts.csproj" />
+    <ProjectReference Include="..\FactorySim.Physics\FactorySim.Physics.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The scenarios FactorySim runs (VGF_SCENARIO): line1, line1-ci, stacker-only. LineConfig.PathFor finds them beside the binaries. -->
+    <None Include="..\..\config\*.json" LinkBase="config" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua.Client" />
+    <ProjectReference Include="..\ProvingLine.Contracts\ProvingLine.Contracts.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The machine maps come from the scenario's configuration (carry item 1), found beside the binaries. -->
+    <None Include="..\..\config\*.json" LinkBase="config" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

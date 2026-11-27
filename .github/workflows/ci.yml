@@ -1,0 +1,118 @@
+# ProvingLine CI. Runs on every push and pull request, on ubuntu-24.04 x64 only.
+#
+# What it runs: build, dotnet test (PostgreSQL 18 from the PGDG apt repo on port 55440, as the tests expect),
+# scripts/guard.sh and its own test, the Release marker scan, the GC configuration test, and a gitleaks scan of the full history.
+#
+# What it does NOT run, on purpose, for M0:
+#  - scripts/crash-injection.sh and its 14 forced-kill tests. They need the Fault/FaultNoStored publish and a full process stack,
+#    and take about 25 minutes (negative control about 10 more). Those tests skip themselves when their env vars are unset, as they do locally.
+#  - tests/ops/demo_test.sh. It drives ./demo with process-compose, Homebrew paths and the whole stack.
+#  - the measurements (round trip, checkpoint copy, budget). Those are run by hand and recorded in docs/measurements/.
+# The runner is x64 Linux. Arm Linux runners are not available on the default free tier, so no CI number is an Arm Linux number.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+# The repo is private: Actions minutes count against the free quota, so a newer push cancels the older run of the same ref.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  PGBIN: /usr/lib/postgresql/18/bin
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Export DOTNET_ROOT (the Release scan and the published-line tests use it)
+        run: echo "DOTNET_ROOT=$(dirname "$(readlink -f "$(command -v dotnet)")")" >> "$GITHUB_ENV"
+
+      - name: Install PostgreSQL 18 (PGDG) and start a cluster on 127.0.0.1:55440
+        run: |
+          set -euo pipefail
+          # The signing key is checked against the published PGDG fingerprint before apt trusts it.
+          curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc -o pgdg.asc
+          gpg --show-keys --with-colons pgdg.asc | awk -F: '$1=="fpr"{print $10; exit}' | grep -qx B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo install -m 0644 pgdg.asc /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update
+          # Major version only: PGDG drops old minor versions, so an exact pin would break CI later. The installed version is printed below and in the log.
+          sudo apt-get install -y --no-install-recommends postgresql-18
+          dpkg-query -W -f='postgresql-18 ${Version}\n' postgresql-18
+          if pg_lsclusters --no-header | grep -q '^18 main '; then sudo pg_dropcluster --stop 18 main; fi
+          sudo pg_createcluster 18 vgf --port 55440 --start -- -U provingline --auth=trust -E UTF8 --locale=en_US.UTF-8
+          for i in $(seq 1 30); do "$PGBIN/pg_isready" -h 127.0.0.1 -p 55440 && break; sleep 1; done
+          "$PGBIN/psql" -h 127.0.0.1 -p 55440 -U provingline -d postgres -Atc "select version()"
+
+      - name: Build
+        run: dotnet build --nologo
+
+      # The operator screens (src/ops-web): the E2E tests build them with Vite and serve them through Ops.Console.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Operator screens (install, type check)
+        run: |
+          set -euo pipefail
+          cd src/ops-web
+          npm ci
+          npx tsc -b
+
+      # The chromium build is fixed by the Microsoft.Playwright package version in Directory.Packages.props (1.64.1): the CLI inside that package downloads the revision
+      # it was built for, so a package bump is the only way the browser changes. There is no separate checksum for the download; that trust is accepted.
+      - name: Playwright browser (the operator screen tests)
+        run: |
+          set -euo pipefail
+          p=tests/E2E.Tests/bin/Debug/net10.0/.playwright
+          "$p/node/linux-x64/node" "$p/package/cli.js" install --with-deps chromium
+
+      - name: Test (the forced-kill tests skip themselves)
+        run: dotnet test --no-build --nologo
+
+      - name: Guard
+        run: |
+          scripts/guard.sh
+          scripts/guard.test.sh
+
+      - name: Release marker scan
+        run: tests/ops/release_no_failpoints_test.sh
+
+      - name: GC configuration (no service publishes with Server GC)
+        run: tests/ops/gc_config_test.sh
+
+  gitleaks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: gitleaks over the full history (release binary, checked against its published sha256)
+        run: |
+          set -euo pipefail
+          v=8.30.1
+          d="$(mktemp -d)"
+          curl -fsSL -o "$d/gitleaks.tar.gz" "https://github.com/gitleaks/gitleaks/releases/download/v${v}/gitleaks_${v}_linux_x64.tar.gz"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $d/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$d/gitleaks.tar.gz" -C "$d" gitleaks
+          "$d/gitleaks" git --redact --no-banner --verbose .

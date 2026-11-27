@@ -1,0 +1,400 @@
+#!/usr/bin/env bash
+# ProvingLine demo runner. Usage: ./demo doctor|start|stop|reset [--yes]|restart api|dump [file]|restore <file|release:tag> --yes|checkpoint save|restore|check|start|replay <name>
+# VGF_SCENARIO=line1|line1-ci|stacker-only picks the seed (default line1).
+# Bash 3.2 compatible. Runs published binaries only (never `dotnet run`). All local data lives under ~/vgf.
+set -u
+
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+VGF_HOME="${VGF_HOME:-$HOME/vgf}"
+export VGF_HOME
+# .NET 10: Homebrew's plain "dotnet" formula moved on to 11, so dotnet@10 comes first when it is there.
+if [ -z "${DOTNET_ROOT:-}" ]; then
+  if [ -x /opt/homebrew/opt/dotnet@10/libexec/dotnet ]; then DOTNET_ROOT=/opt/homebrew/opt/dotnet@10/libexec; else DOTNET_ROOT=/opt/homebrew/opt/dotnet/libexec; fi
+fi
+export DOTNET_ROOT
+export PGBIN="${PGBIN:-/opt/homebrew/opt/postgresql@18/bin}"
+export LC_ALL=en_US.UTF-8
+PUBLISH="$VGF_HOME/publish"
+LOGS="$VGF_HOME/logs"
+PC_SOCK="$VGF_HOME/pc.sock"
+PG_PORT=55440
+OPC_PORT=48410   # FactorySim OPC UA (TCP, no /health)
+MIN_FREE_GB=5
+# service:port, projects publish to $PUBLISH/<service>
+SERVICES="Plant.Api:5180 Ops.Console:5181 Eap.Gateway:5182 FactorySim:5184 OnCall:5186"
+# "./demo start --no-line" starts only PostgreSQL, Plant.Api, Ops.Console (the host of the operator screens) and OnCall (paging; it only reads the API).
+# scripts/demo-busy.sh fills the database in lockstep first, so no live simulator may write.
+NO_LINE=0
+RUN_SERVICES="$SERVICES"
+
+# Scenario = which seed file ./demo start loads (J17, J38): line1 (default, the full line), line1-ci (same line, wait times /100, tests only), stacker-only (the M0 one-machine path).
+SCENARIO="${VGF_SCENARIO:-line1}"
+scenario_seed() {
+  case "$SCENARIO" in
+    line1|line1-ci|stacker-only) echo "$ROOT/db/seed/$SCENARIO.sql" ;;
+    *) err "VGF_SCENARIO 값 '$SCENARIO' 을(를) 알 수 없습니다. line1, line1-ci, stacker-only 중 하나로 정하거나 환경변수를 지우세요(기본 line1)."; return 1 ;;
+  esac
+}
+
+errors=0
+say()  { echo "$*"; }
+okmsg(){ echo "[ok]   $*"; }
+warn() { echo "[주의] $*"; }
+err()  { echo "[오류] $*" >&2; errors=$((errors + 1)); }
+
+build_hash() { git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown; }
+
+# Returns the body of /health, or empty. Compares service and hash in callers, never just HTTP 200.
+health_body() { curl -s --max-time 2 "http://localhost:$1/health" 2>/dev/null; }
+health_matches() { # port service hash
+  local body; body="$(health_body "$1")"
+  case "$body" in
+    *"\"service\":\"$2\""*"\"buildHash\":\"$3\""*|*"\"buildHash\":\"$3\""*"\"service\":\"$2\""*) return 0 ;;
+  esac
+  return 1
+}
+
+port_owner() { # prints "pid command" of the listener on a TCP port, or nothing
+  lsof -nP -iTCP:"$1" -sTCP:LISTEN 2>/dev/null | awk 'NR==2 {print $2" "$1}'
+}
+
+stack_running() { [ -S "$PC_SOCK" ] && process-compose process list -U -u "$PC_SOCK" >/dev/null 2>&1; }
+
+assert_safe_home() {
+  case "$VGF_HOME" in
+    /*/vgf) ;;
+    *) err "VGF_HOME 값($VGF_HOME)이 '/…/vgf' 형태가 아닙니다. 환경변수 VGF_HOME을 지우고(unset) 다시 실행하세요."; return 1 ;;
+  esac
+  if [ -L "$VGF_HOME" ]; then
+    err "$VGF_HOME 이(가) 심볼릭 링크라서 삭제하지 않습니다. 링크를 직접 확인하고 일반 폴더로 바꾼 뒤 다시 실행하세요."; return 1
+  fi
+  return 0
+}
+
+cmd_doctor() {
+  errors=0
+  local hash; hash="$(build_hash)"
+
+  # 1. runtime
+  if [ -x "$DOTNET_ROOT/dotnet" ] && "$DOTNET_ROOT/dotnet" --list-runtimes 2>/dev/null | grep -q '^Microsoft.AspNetCore.App 10\.'; then
+    okmsg ".NET 10 런타임을 찾았습니다 ($DOTNET_ROOT)"
+  else
+    err ".NET 10 런타임(ASP.NET Core)이 $DOTNET_ROOT 에 없습니다. 'brew install dotnet@10'으로 설치하거나 DOTNET_ROOT를 설치 위치로 지정한 뒤 다시 실행하세요."
+  fi
+  if [ -x "$DOTNET_ROOT/dotnet" ] && "$DOTNET_ROOT/dotnet" --list-sdks 2>/dev/null | grep -q '^10\.'; then
+    okmsg ".NET 10 SDK를 찾았습니다 (publish에 사용)"
+  else
+    err ".NET 10 SDK가 $DOTNET_ROOT 에 없습니다. 'brew install dotnet@10'으로 SDK를 설치하거나 DOTNET_ROOT를 SDK가 있는 위치로 지정한 뒤 다시 실행하세요."
+  fi
+
+  # 2. PostgreSQL 18
+  if [ -x "$PGBIN/postgres" ] && "$PGBIN/postgres" --version 2>/dev/null | grep -q ' 18\.'; then
+    okmsg "PostgreSQL 18을 찾았습니다 ($PGBIN)"
+  else
+    err "PostgreSQL 18이 $PGBIN 에 없습니다. 'brew install postgresql@18'로 설치하거나 PGBIN을 설치 위치로 지정한 뒤 다시 실행하세요."
+  fi
+
+  # 3. Node.js for the operator screens (src/ops-web)
+  if command -v node >/dev/null 2>&1 && [ "$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)" -ge 20 ]; then
+    okmsg "Node.js를 찾았습니다 ($(node -v), 운영 화면 빌드에 사용)"
+  else
+    err "Node.js 20 이상이 없습니다. 'brew install node'로 설치한 뒤 다시 실행하세요."
+  fi
+
+  # 3b. process-compose
+  if command -v process-compose >/dev/null 2>&1; then
+    okmsg "process-compose를 찾았습니다"
+  else
+    err "process-compose가 없습니다. 'brew install f1bonacc1/tap/process-compose'로 설치한 뒤 다시 실행하세요."
+  fi
+
+  # 4. port owners. Our own healthy service (same name and hash) is fine; anything else is a conflict.
+  local pair svc port owner
+  for pair in $SERVICES; do
+    svc="${pair%%:*}"; port="${pair#*:}"
+    owner="$(port_owner "$port")"
+    if [ -z "$owner" ]; then
+      okmsg "포트 $port 이(가) 비어 있습니다"
+    elif stack_running && health_matches "$port" "$svc" "$hash"; then
+      okmsg "포트 $port 에서 $svc ($hash)가 이미 실행 중입니다"
+    else
+      err "포트 $port 을(를) 다른 프로세스(PID ${owner%% *}, ${owner#* })가 쓰고 있습니다. 그 프로세스를 종료한 뒤 다시 실행하세요. 이전 데모가 남은 것이면 './demo stop'을 먼저 실행하세요."
+    fi
+  done
+  owner="$(port_owner "$OPC_PORT")"
+  if [ -z "$owner" ]; then
+    okmsg "포트 $OPC_PORT 이(가) 비어 있습니다"
+  elif stack_running; then
+    okmsg "포트 $OPC_PORT 에서 데모 OPC UA 서버가 이미 실행 중입니다"
+  else
+    err "포트 $OPC_PORT 을(를) 다른 프로세스(PID ${owner%% *}, ${owner#* })가 쓰고 있습니다. 그 프로세스를 종료한 뒤 다시 실행하세요. 이전 데모가 남은 것이면 './demo stop'을 먼저 실행하세요."
+  fi
+  owner="$(port_owner "$PG_PORT")"
+  if [ -z "$owner" ]; then
+    okmsg "포트 $PG_PORT 이(가) 비어 있습니다"
+  elif stack_running; then
+    okmsg "포트 $PG_PORT 에서 데모 PostgreSQL이 이미 실행 중입니다"
+  else
+    err "포트 $PG_PORT 을(를) 다른 프로세스(PID ${owner%% *}, ${owner#* })가 쓰고 있습니다. 그 프로세스를 종료한 뒤 다시 실행하세요."
+  fi
+
+  # 4b. Playwright browser (only the end-to-end page test needs it)
+  if ls "${PLAYWRIGHT_BROWSERS_PATH:-$HOME/Library/Caches/ms-playwright}"/chromium_headless_shell-* >/dev/null 2>&1; then
+    okmsg "Playwright 브라우저(chromium)를 찾았습니다"
+  else
+    warn "Playwright 브라우저가 없습니다. 화면 시험(tests/E2E.Tests)에만 필요합니다. 'dotnet build tests/E2E.Tests' 후 README의 'install chromium' 명령을 한 번 실행하세요."
+  fi
+
+  # 5. disk
+  mkdir -p "$VGF_HOME" 2>/dev/null
+  local free_kb free_gb
+  free_kb="$(df -k "$VGF_HOME" 2>/dev/null | awk 'NR==2 {print $4}')"
+  free_gb=$(( ${free_kb:-0} / 1024 / 1024 ))
+  if [ "$free_gb" -ge "$MIN_FREE_GB" ]; then
+    okmsg "디스크 여유 ${free_gb}GB"
+  else
+    err "디스크 여유가 ${free_gb}GB로 ${MIN_FREE_GB}GB보다 적습니다. 휴지통과 다운로드 폴더를 비워 공간을 확보한 뒤 다시 실행하세요."
+  fi
+
+  # 6. build hash
+  if [ "$hash" = unknown ]; then
+    err "git 커밋 해시를 읽지 못했습니다. 저장소 폴더($ROOT)에서 실행하고 git이 설치되어 있는지 확인하세요."
+  else
+    okmsg "현재 빌드 해시 $hash"
+    if [ -n "$(git -C "$ROOT" status --porcelain 2>/dev/null)" ]; then
+      warn "커밋하지 않은 변경이 있습니다. 해시 $hash 는 변경 전 커밋 기준입니다. 시연 전에 커밋하세요."
+    fi
+  fi
+
+  if [ "$errors" -gt 0 ]; then
+    say "doctor: ${errors}개 문제가 있습니다. 위 [오류] 문장의 안내대로 해결하세요."
+    return 1
+  fi
+  say "doctor: 모두 정상입니다."
+  return 0
+}
+
+publish_all() {
+  local hash="$1" pair svc
+  mkdir -p "$PUBLISH" "$LOGS"
+  for pair in $SERVICES; do
+    svc="${pair%%:*}"
+    say "publish: $svc ($hash)"
+    if ! "$DOTNET_ROOT/dotnet" publish "$ROOT/src/$svc/$svc.csproj" -c Release -o "$PUBLISH/$svc" \
+        -p:SourceRevisionId="$hash" --nologo -v q >"$LOGS/publish-$svc.log" 2>&1; then
+      err "$svc publish에 실패했습니다. $LOGS/publish-$svc.log 를 열어 오류를 확인하고 고친 뒤 './demo start'를 다시 실행하세요."
+      return 1
+    fi
+  done
+}
+
+# Roles first (once per cluster), then the SQL migrations, using the published Plant.Migrator. Fails with a sentence.
+# The operator screens: install once, build into the publish folder. Ops.Console serves them on 5181 and forwards /api to Plant.Api.
+build_ops_web() {
+  say "build: ops-web"
+  mkdir -p "$PUBLISH" "$LOGS"
+  if [ ! -d "$ROOT/src/ops-web/node_modules" ] && ! (cd "$ROOT/src/ops-web" && npm ci --silent >"$LOGS/npm-ci.log" 2>&1); then
+    err "ops-web 의존성 설치에 실패했습니다. $LOGS/npm-ci.log 를 확인하세요."
+    return 1
+  fi
+  if ! (cd "$ROOT/src/ops-web" && python3 factory3d/build.py && npx vite build --outDir "$PUBLISH/ops-web" --emptyOutDir >"$LOGS/build-ops-web.log" 2>&1); then
+    err "ops-web 빌드에 실패했습니다. $LOGS/build-ops-web.log 를 확인하세요."
+    return 1
+  fi
+}
+
+migrate_db() {
+  local hash="$1" conn="Host=127.0.0.1;Port=$PG_PORT;Username=provingline;Database=provingline"
+  say "migrate: Plant.Migrator ($hash)"
+  if ! "$DOTNET_ROOT/dotnet" publish "$ROOT/src/Plant.Migrator/Plant.Migrator.csproj" -c Release -o "$PUBLISH/Plant.Migrator" \
+      -p:SourceRevisionId="$hash" --nologo -v q >"$LOGS/publish-Plant.Migrator.log" 2>&1; then
+    err "Plant.Migrator publish에 실패했습니다. $LOGS/publish-Plant.Migrator.log 를 열어 오류를 확인하고 고친 뒤 './demo start'를 다시 실행하세요."
+    return 1
+  fi
+  "$DOTNET_ROOT/dotnet" "$PUBLISH/Plant.Migrator/Plant.Migrator.dll" bootstrap "$conn" "$ROOT/db/bootstrap/roles.sql" \
+    && "$DOTNET_ROOT/dotnet" "$PUBLISH/Plant.Migrator/Plant.Migrator.dll" migrate "$conn" "$ROOT/db/migrations" \
+    || { err "데이터베이스 마이그레이션에 실패했습니다. 위 메시지를 확인하세요. 적용된 파일을 고쳤다면 되돌리고 새 번호 파일로 바꾸세요."; return 1; }
+  # A database seeded before a migration that added a judged characteristic must not be seeded over: the seed back-dates the new spec rows over readings
+  # made against the old ones (INV-M7) and cannot change the rows it already has. The rule and its reasons are in db/checks/seeded-before-upgrade.sql.
+  local stale
+  stale="$("$PGBIN/psql" -h 127.0.0.1 -p "$PG_PORT" -U provingline -d provingline -qAt -v ON_ERROR_STOP=1 -f "$ROOT/db/checks/seeded-before-upgrade.sql")" \
+    || { err "옛 기준정보 검사(db/checks/seeded-before-upgrade.sql)를 실행하지 못했습니다. 위 메시지를 확인하세요."; return 1; }
+  if [ "$stale" = "t" ]; then
+    err "이 데모 DB는 지금 코드보다 옛 기준정보로 채운 측정 이력을 갖고 있어, 기준정보를 다시 넣으면 옛 측정이 새 규격으로 잘못 판정됩니다. './demo reset --yes' 로 지운 뒤 './demo start' 로 새로 시작하세요(체크포인트는 남습니다)."
+    return 1
+  fi
+  # The same for WMS: a database whose runs declared raw lots before WMS kept stock rows cannot be seeded over (db/checks/wms-needs-empty-db.sql, WMS final review M7).
+  local prewms
+  prewms="$("$PGBIN/psql" -h 127.0.0.1 -p "$PG_PORT" -U provingline -d provingline -qAt -v ON_ERROR_STOP=1 -f "$ROOT/db/checks/wms-needs-empty-db.sql")" \
+    || { err "WMS 이전 이력 검사(db/checks/wms-needs-empty-db.sql)를 실행하지 못했습니다. 위 메시지를 확인하세요."; return 1; }
+  if [ "$prewms" = "t" ]; then
+    err "이 데모 DB는 창고 관리(WMS)가 생기기 전에 돌린 이력(자재 lot을 쓴 기록은 있는데 재고 행이 없음)을 갖고 있어, 그 위에 시드를 넣으면 옛 lot이 모두 쓸 수 있음으로 잘못 잡힙니다. WMS는 빈 DB에서 시작합니다. './demo reset --yes' 로 지운 뒤 './demo start' 로 새로 시작하세요(체크포인트는 남습니다)."
+    return 1
+  fi
+  local seed; seed="$(scenario_seed)" || return 1
+  "$PGBIN/psql" -h 127.0.0.1 -p "$PG_PORT" -U provingline -d provingline -q -v ON_ERROR_STOP=1 -f "$seed" >/dev/null \
+    || { err "시나리오 '$SCENARIO' 의 기준정보($seed)를 넣지 못했습니다. 위 메시지를 확인하고 파일을 고친 뒤 다시 시작하세요."; return 1; }
+  say "seed: 시나리오 $SCENARIO ($(basename "$seed"))"
+  # The on-call people and who covers what (made-up people). After the scenario seed, so a reset database gets them again.
+  "$PGBIN/psql" -h 127.0.0.1 -p "$PG_PORT" -U provingline -d provingline -q -v ON_ERROR_STOP=1 -f "$ROOT/db/seed/oncall.sql" >/dev/null \
+    || { err "당직 호출 명단(db/seed/oncall.sql)을 넣지 못했습니다. 위 메시지를 확인하고 파일을 고친 뒤 다시 시작하세요."; return 1; }
+  say "seed: 당직 호출 명단 (oncall.sql)"
+  # The ElevenLabs voice of each person (made by scripts/oncall-fillers.sh); after oncall.sql, whose people rows it updates.
+  "$PGBIN/psql" -h 127.0.0.1 -p "$PG_PORT" -U provingline -d provingline -q -v ON_ERROR_STOP=1 -f "$ROOT/db/seed/oncall-voices.sql" >/dev/null \
+    || { err "당직자 목소리(db/seed/oncall-voices.sql)를 넣지 못했습니다. 위 메시지를 확인하고 'scripts/oncall-fillers.sh' 로 다시 만든 뒤 다시 시작하세요."; return 1; }
+  say "seed: 당직자 목소리 (oncall-voices.sql)"
+}
+
+cmd_start() {
+  if [ "${1:-}" = "--no-line" ]; then
+    NO_LINE=1
+    RUN_SERVICES="Plant.Api:5180 Ops.Console:5181 OnCall:5186"
+  fi
+  if stack_running; then
+    say "이미 실행 중입니다. 다시 시작하려면 './demo stop' 후 './demo start'를 실행하세요."
+    return 0
+  fi
+  # A lockstep-filled database (scripts/demo-busy.sh) must not get a fresh live line: it would restart at factory second 0 and reuse every
+  # transaction number. FactorySim refuses too (RestoreDrop.WhyNotFreshStart); this says so before anything starts.
+  if [ "$NO_LINE" = 0 ] && [ -f "$VGF_HOME/factorysim/lockstep-history" ]; then
+    err "이 데모 데이터는 lockstep으로 채운 이력(scripts/demo-busy.sh)이라 라인을 함께 켜지 않습니다. 화면만 보려면 './demo start --no-line', 라인을 돌리려면 './demo reset --yes' 후 './demo start' 를 쓰세요."
+    return 1
+  fi
+  cmd_doctor || { say "start: doctor가 실패해 시작하지 않았습니다."; return 1; }
+  local hash; hash="$(build_hash)"
+  build_ops_web || return 1
+  publish_all "$hash" || return 1
+  # The on-call roster export covers 28 days from the day it was made (spec D10). Refresh the published copy when it was made before today,
+  # so the demo never runs out of range; the committed config/oncall-roster.json is left alone.
+  python3 "$ROOT/scripts/oncall-roster.py" --if-stale --out "$PUBLISH/OnCall/config/oncall-roster.json" \
+    || { err "당직 근무표를 만들지 못했습니다. 위 메시지를 확인하고 'python3 scripts/oncall-roster.py' 를 직접 실행해 보세요."; return 1; }
+
+  "$ROOT/ops/pg-init.sh" init || { err "PostgreSQL 데이터 폴더를 만들지 못했습니다. 위 메시지를 확인하고 './demo reset --yes' 후 다시 시작하세요."; return 1; }
+  rm -f "$PC_SOCK"
+  local only=""
+  [ "$NO_LINE" -eq 1 ] && only="postgres plant-api ops-console oncall"
+  # shellcheck disable=SC2086
+  if ! process-compose up -f "$ROOT/ops/process-compose.yaml" -D -t=false -U -u "$PC_SOCK" $only >"$LOGS/process-compose.log" 2>&1; then
+    err "process-compose를 시작하지 못했습니다. $LOGS/process-compose.log 를 확인하고 './demo stop' 후 다시 시작하세요."
+    return 1
+  fi
+
+  # wait for postgres, then create the database
+  local i=0
+  until "$PGBIN/pg_isready" -h 127.0.0.1 -p "$PG_PORT" >/dev/null 2>&1; do
+    i=$((i + 1))
+    if [ "$i" -gt 60 ]; then
+      err "PostgreSQL이 60초 안에 뜨지 않았습니다. $LOGS/postgres.log 를 확인하고 './demo stop' 후 다시 시작하세요."
+      return 1
+    fi
+    sleep 1
+  done
+  VGF_PG_PORT="$PG_PORT" "$ROOT/ops/pg-init.sh" createdb || { err "데이터베이스를 만들지 못했습니다. $LOGS/postgres.log 를 확인하세요."; return 1; }
+
+  migrate_db "$hash" || return 1
+
+  # wait for each service: name and hash must match
+  local pair svc port
+  for pair in $RUN_SERVICES; do
+    svc="${pair%%:*}"; port="${pair#*:}"
+    i=0
+    until health_matches "$port" "$svc" "$hash"; do
+      i=$((i + 1))
+      if [ "$i" -gt 60 ]; then
+        err "$svc 이(가) 포트 $port 에서 이름과 빌드 해시($hash)가 맞는 /health 응답을 주지 않았습니다. $LOGS/ 아래 로그를 확인하고 './demo stop' 후 다시 시작하세요."
+        return 1
+      fi
+      sleep 1
+    done
+    okmsg "$svc 정상 (포트 $port, $hash)"
+  done
+  say "start: 모두 실행 중입니다. 운영 화면은 http://localhost:5181 입니다. 끄려면 './demo stop'을 실행하세요."
+}
+
+cmd_stop() {
+  if stack_running; then
+    process-compose down -U -u "$PC_SOCK" >/dev/null 2>&1
+  fi
+  # Fallback: only processes that run from our own publish dir or data dir.
+  local n=0
+  while pgrep -f "$VGF_HOME/(publish|pg)" >/dev/null 2>&1 && [ "$n" -lt 20 ]; do
+    [ "$n" -eq 10 ] && pkill -TERM -f "$VGF_HOME/(publish|pg)" 2>/dev/null
+    n=$((n + 1)); sleep 1
+  done
+  if pgrep -f "$VGF_HOME/(publish|pg)" >/dev/null 2>&1; then
+    pkill -KILL -f "$VGF_HOME/(publish|pg)" 2>/dev/null
+    sleep 1
+  fi
+  if pgrep -f "$VGF_HOME/(publish|pg)" >/dev/null 2>&1; then
+    err "데모 프로세스가 종료되지 않았습니다. 'pgrep -fl \"$VGF_HOME\"'로 PID를 확인하고 'kill -9 <PID>'로 종료하세요."
+    return 1
+  fi
+  rm -f "$PC_SOCK"
+  say "stop: 모두 종료했습니다."
+}
+
+# Restarts only Plant.Api. The simulator and the Gateway keep running, so the Gateway holds the equipment's requests and sends them when the API is back.
+# A full stop mid-cycle leaves a run open (nothing closes it until M3 recovery), which is why the screen points here and not at stop/start.
+cmd_restart() {
+  if [ "${1:-}" != "api" ]; then
+    echo "[오류] 지금은 './demo restart api' 만 있습니다. 전체를 다시 켜려면 './demo stop' 후 './demo start' 를 쓰되, 사이클 도중이었다면 './demo reset --yes' 가 필요합니다." >&2
+    return 2
+  fi
+  if ! stack_running; then
+    echo "[오류] 데모가 켜져 있지 않습니다. './demo start' 를 먼저 실행하세요." >&2
+    return 1
+  fi
+  # The binary that is published keeps its own hash; restart does not republish, so wait for that one, not for HEAD.
+  local hash; hash="$(health_body 5180 | sed -n 's/.*"buildHash":"\([^"]*\)".*/\1/p')"
+  [ -n "$hash" ] || hash="$(build_hash)"
+  say "restart: Plant.Api 만 다시 켭니다. 시뮬레이터와 Gateway 는 그대로 둡니다."
+  if ! process-compose process restart plant-api -U -u "$PC_SOCK" >/dev/null 2>&1; then
+    err "process-compose 가 plant-api 를 다시 켜지 못했습니다. $LOGS/plant-api.log 를 확인하세요."
+    return 1
+  fi
+  local i=0
+  until health_matches 5180 Plant.Api "$hash"; do
+    i=$((i + 1))
+    if [ "$i" -gt 60 ]; then
+      err "Plant.Api 가 60초 안에 /health 에 답하지 않았습니다. $LOGS/plant-api.log 를 확인하세요."
+      return 1
+    fi
+    sleep 1
+  done
+  okmsg "Plant.Api 정상 (포트 5180, $hash)"
+}
+
+cmd_reset() {
+  local yes=0 a
+  for a in "$@"; do [ "$a" = "--yes" ] && yes=1; done
+  assert_safe_home || return 1
+  say "reset: 아래 로컬 데이터를 삭제합니다 (이 폴더 밖은 건드리지 않습니다):"
+  say "  $VGF_HOME/pg       (PostgreSQL 데이터)"
+  say "  $VGF_HOME/publish  (빌드 결과)"
+  say "  $VGF_HOME/logs     (로그)"
+  say "  $VGF_HOME/gateway  (Gateway 스풀. DB와 함께 지워야 지난 요청이 다시 나가지 않습니다)"
+  say "  $VGF_HOME/factorysim  (설비 독립 원장과 유지 메모리. DB와 함께 지워야 대조가 맞습니다)"
+  say "  $VGF_HOME/publish-fault, $VGF_HOME/publish-fault-nostored  (강제 종료 시험용 빌드)"
+  say "  $VGF_HOME/pgsock, $VGF_HOME/pc.sock"
+  say "체크포인트($VGF_HOME/checkpoints)는 지우지 않습니다."
+  if [ "$yes" -ne 1 ]; then
+    echo "[오류] 아직 아무것도 지우지 않았습니다. 삭제하려면 './demo reset --yes'로 다시 실행하세요." >&2
+    return 1
+  fi
+  cmd_stop || return 1
+  rm -rf "$VGF_HOME/pg" "$VGF_HOME/publish" "$VGF_HOME/logs" "$VGF_HOME/gateway" "$VGF_HOME/factorysim" "$VGF_HOME/publish-fault" "$VGF_HOME/publish-fault-nostored" "$VGF_HOME/pgsock" "$VGF_HOME/pc.sock"
+  say "reset: 삭제했습니다. './demo start'로 새로 시작하세요."
+}
+
+case "${1:-}" in
+  doctor) cmd_doctor ;;
+  start)  shift; cmd_start "$@" ;;
+  stop)   cmd_stop ;;
+  reset)  shift; cmd_reset "$@" ;;
+  restart) shift; cmd_restart "$@" ;;
+  checkpoint) shift; "$ROOT/ops/checkpoint.sh" "$@" ;;
+  dump|restore) assert_safe_home || exit 1; "$ROOT/ops/dump-restore.sh" "$@" ;;
+  *)
+    echo "사용법: ./demo doctor|start|stop|restart api|reset [--yes]|dump [파일]|restore <파일|release:태그> --yes|checkpoint save|restore|check|start|replay 중 하나를 실행하세요." >&2
+    exit 2 ;;
+esac

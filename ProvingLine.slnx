@@ -1,0 +1,23 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Eap.Gateway/Eap.Gateway.csproj" />
+    <Project Path="src/FactorySim.Physics/FactorySim.Physics.csproj" />
+    <Project Path="src/FactorySim/FactorySim.csproj" />
+    <Project Path="src/OnCall/OnCall.csproj" />
+    <Project Path="src/Ops.Console/Ops.Console.csproj" />
+    <Project Path="src/Plant.Api/Plant.Api.csproj" />
+    <Project Path="src/Plant.Checkpoint/Plant.Checkpoint.csproj" />
+    <Project Path="src/Plant.Mes/Plant.Mes.csproj" />
+    <Project Path="src/Plant.Migrator/Plant.Migrator.csproj" />
+    <Project Path="src/ProvingLine.Contracts/ProvingLine.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Api.Tests/Api.Tests.csproj" />
+    <Project Path="tests/Contracts.Tests/Contracts.Tests.csproj" />
+    <Project Path="tests/Db.Tests/Db.Tests.csproj" />
+    <Project Path="tests/E2E.Tests/E2E.Tests.csproj" />
+    <Project Path="tests/Gateway.Tests/Gateway.Tests.csproj" />
+    <Project Path="tests/OnCall.Tests/OnCall.Tests.csproj" />
+    <Project Path="tests/Sim.Tests/Sim.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Npgsql" />
+    <PackageReference Include="Dapper" />
+    <Using Include="Xunit" />
+    <ProjectReference Include="..\..\src\Plant.Migrator\Plant.Migrator.csproj" />
+    <ProjectReference Include="..\..\src\ProvingLine.Contracts\ProvingLine.Contracts.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua.Client" />
+    <PackageReference Include="Npgsql" />
+    <PackageReference Include="Dapper" />
+    <Using Include="Xunit" />
+    <ProjectReference Include="..\..\src\FactorySim\FactorySim.csproj" />
+    <ProjectReference Include="..\..\src\Plant.Checkpoint\Plant.Checkpoint.csproj" />
+    <ProjectReference Include="..\..\src\Plant.Mes\Plant.Mes.csproj" />
+    <ProjectReference Include="..\..\src\Plant.Migrator\Plant.Migrator.csproj" />
+    <ProjectReference Include="..\..\src\ProvingLine.Contracts\ProvingLine.Contracts.csproj" />
+    <Compile Include="..\Db.Tests\TestDb.cs" Link="TestDb.cs" />
+  </ItemGroup>
+</Project>

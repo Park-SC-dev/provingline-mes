@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- AI on-call paging: watches equipment stops through Plant.Api GET, escalates by messenger and call, writes only the oncall schema. -->
+  <ItemGroup>
+    <PackageReference Include="Npgsql" />
+    <PackageReference Include="Dapper" />
+    <ProjectReference Include="..\ProvingLine.Contracts\ProvingLine.Contracts.csproj" />
+    <!-- The roster export (spec D10), found beside the binaries like the other config files. ./demo start refreshes the published copy when it is stale. -->
+    <None Include="..\..\config\oncall-roster.json" LinkBase="config" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Replay/greeting-hu.mp3" LogicalName="replay.0.mp3" />
+    <EmbeddedResource Include="Replay/person-1.mp3" LogicalName="replay.1.mp3" />
+    <EmbeddedResource Include="Replay/person-2.mp3" LogicalName="replay.2.mp3" />
+  </ItemGroup>
+</Project>

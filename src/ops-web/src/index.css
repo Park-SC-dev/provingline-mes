@@ -1,0 +1,161 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+@import "@fontsource-variable/geist-mono";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: var(--font-sans);
+    --font-sans: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', sans-serif;
+    --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+    --color-ok: var(--ok);
+    --color-ok-soft: var(--ok-soft);
+    --color-warn: var(--warn);
+    --color-warn-soft: var(--warn-soft);
+    --color-crit: var(--crit);
+    --color-crit-soft: var(--crit-soft);
+    --color-info: var(--info);
+    --color-info-soft: var(--info-soft);
+    --color-surface: var(--surface);
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* ProvingLine floor palette (docs/DESIGN.md). Light work surface, deep slate shell, one teal accent, muted state colours. */
+:root {
+    --background: oklch(0.965 0.003 250);
+    --surface: oklch(1 0 0);
+    --foreground: oklch(0.22 0.02 255);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.22 0.02 255);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.22 0.02 255);
+    --primary: oklch(0.52 0.1 200);
+    --primary-foreground: oklch(0.99 0 0);
+    --secondary: oklch(0.955 0.006 240);
+    --secondary-foreground: oklch(0.3 0.02 255);
+    --muted: oklch(0.955 0.006 240);
+    --muted-foreground: oklch(0.52 0.015 255);
+    --accent: oklch(0.95 0.02 200);
+    --accent-foreground: oklch(0.32 0.06 205);
+    --destructive: oklch(0.55 0.17 25);
+    --border: oklch(0.91 0.006 250);
+    --input: oklch(0.89 0.008 250);
+    --ring: oklch(0.6 0.1 200);
+    --ok: oklch(0.56 0.11 155);
+    --ok-soft: oklch(0.95 0.035 155);
+    --warn: oklch(0.6 0.13 70);
+    --warn-soft: oklch(0.96 0.045 85);
+    --crit: oklch(0.55 0.17 25);
+    --crit-soft: oklch(0.95 0.03 25);
+    --info: oklch(0.52 0.1 200);
+    --info-soft: oklch(0.95 0.025 200);
+    --chart-1: oklch(0.52 0.1 200);
+    --chart-2: oklch(0.55 0.17 25);
+    --chart-3: oklch(0.6 0.13 70);
+    --chart-4: oklch(0.56 0.11 155);
+    --chart-5: oklch(0.6 0.02 255);
+    --ink-bar: oklch(0.27 0.03 255);
+    --radius: 0.75rem;
+    --sidebar: oklch(0.975 0.003 250);
+    --sidebar-foreground: oklch(0.42 0.015 255);
+    --sidebar-primary: oklch(0.52 0.1 200);
+    --sidebar-primary-foreground: oklch(0.99 0 0);
+    --sidebar-accent: oklch(1 0 0);
+    --sidebar-accent-foreground: oklch(0.22 0.02 255);
+    --sidebar-border: oklch(0.92 0.005 250);
+    --sidebar-ring: oklch(0.6 0.1 200);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "tnum" 1, "ss06" 1;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.005em;
+    }
+  ::selection { background: oklch(0.85 0.06 200); }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: oklch(0.85 0.008 250); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background-color: oklch(0.75 0.01 250); }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+    }
+  html {
+    @apply font-sans;
+    }
+}
+/*
+ * Motion for the live lists (docs/DESIGN.md, on-call screens). Quiet and short: a row that arrives opens its own height so the rows below
+ * are carried down, a status word rolls on its own pill, and nothing moves for someone who asked for reduced motion.
+ */
+@layer components {
+  /* A row or list item that arrived after the first load: [data-enter] on the row, .enter-clip around each cell's content. */
+  .enter-clip { display: grid; grid-template-rows: 1fr; }
+  .enter-clip > * { min-height: 0; }
+  .roll { display: inline-grid; overflow: hidden; white-space: nowrap; vertical-align: bottom; transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+  .roll > * { grid-area: 1 / 1; }
+  .indeterminate { position: relative; overflow: hidden; }
+  .indeterminate > * { position: absolute; inset-block: 0; left: 0; width: 35%; border-radius: inherit; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-enter] > .enter-clip, [data-enter] > * > .enter-clip { animation: enter-open 0.36s cubic-bezier(0.25, 0.8, 0.25, 1) both; }
+    [data-enter] > .enter-clip > *, [data-enter] > * > .enter-clip > * { overflow: hidden; }
+    tr[data-enter] > td { animation: enter-pad 0.36s cubic-bezier(0.25, 0.8, 0.25, 1) both; }
+    .roll-in { animation: roll-in 0.34s cubic-bezier(0.25, 0.8, 0.25, 1) both; }
+    .roll-out { animation: roll-out 0.2s ease both; }
+    .indeterminate > * { animation: indeterminate 1.3s cubic-bezier(0.45, 0, 0.1, 1) infinite; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .roll-out { display: none; }
+    .roll { transition: none; }
+    .indeterminate > * { width: 100%; opacity: 0.5; }
+  }
+}
+
+@keyframes enter-open { from { grid-template-rows: 0fr; opacity: 0; } 40% { opacity: 0; } }
+@keyframes enter-pad { from { padding-block: 0; } }
+@keyframes roll-in { from { transform: translateY(70%); opacity: 0; } }
+@keyframes roll-out { to { transform: translateY(-70%); opacity: 0; } }
+@keyframes indeterminate { from { transform: translateX(-100%); } to { transform: translateX(290%); } }

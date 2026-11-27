@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="Npgsql" />
+    <PackageReference Include="Dapper" />
+    <Using Include="Xunit" />
+    <ProjectReference Include="..\..\src\OnCall\OnCall.csproj" />
+    <ProjectReference Include="..\..\src\Plant.Migrator\Plant.Migrator.csproj" />
+    <Compile Include="..\Db.Tests\TestDb.cs" Link="TestDb.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,9 @@
+Running tests from <repo>/tests/E2E.Tests/bin/Debug/net10.0/E2E.Tests.dll (net10.0|arm64)
+<repo>/tests/E2E.Tests/bin/Debug/net10.0/E2E.Tests.dll (net10.0|arm64) passed (22m 30s 249ms)
+
+Test run summary: Passed!
+  total: 13
+  failed: 0
+  succeeded: 13
+  skipped: 0
+  duration: 22m 30s 951ms

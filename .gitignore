@@ -1,0 +1,14 @@
+.superpowers/
+bin/
+obj/
+.vs/
+.idea/
+*.user
+TestResults/
+*.pfx
+*.pem
+*.db
+*.env
+.DS_Store
+src/ops-web/node_modules/
+src/ops-web/dist/

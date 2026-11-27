@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Npgsql" />
+    <PackageReference Include="Dapper" />
+    <ProjectReference Include="..\ProvingLine.Contracts\ProvingLine.Contracts.csproj" />
+    <Using Include="Microsoft.Extensions.Logging" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The crane zones and the alarm table (J40) travel with every binary that runs the MES rules: Plant.Api reads them once at start (LineConfig). -->
+    <None Include="..\..\config\line1.json" Link="config\line1.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

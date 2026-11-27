@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Host of the operator screens: serves the React build of src/ops-web and forwards /api to Plant.Api. -->
+  <ItemGroup>
+    <ProjectReference Include="..\ProvingLine.Contracts\ProvingLine.Contracts.csproj" />
+  </ItemGroup>
+</Project>

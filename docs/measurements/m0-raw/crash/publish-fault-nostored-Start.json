@@ -1,0 +1,96 @@
+{
+  "binaries": "publish-fault-nostored",
+  "kind": "Start",
+  "seed": null,
+  "units": 4,
+  "attempts": [
+    {
+      "number": 1,
+      "kind": "Start",
+      "txnId": "STK-01:000002",
+      "exitCode": 137,
+      "mesState": "R",
+      "equipmentState": "Running",
+      "apiDownSeconds": 0.43,
+      "gatewayRetries": 2,
+      "storedAnswer": "{\"txnId\": \"STK-01:000002\", \"reasons\": [], \"decision\": \"ACCEPT\"}",
+      "receivedAnswer": "{\"txnId\": \"STK-01:000002\", \"reasons\": [{\"code\": \"NO_GRANTED_RUN\", \"target\": \"lot:LOT-DEMO-00001\", \"expected\": \"run_state=A\", \"observed\": \"run_state=R\"}], \"decision\": \"REJECT\"}",
+      "sameAnswer": false,
+      "twoDifferentAnswers": true
+    },
+    {
+      "number": 2,
+      "kind": "Start",
+      "txnId": "STK-01:000005",
+      "exitCode": 137,
+      "mesState": "R",
+      "equipmentState": "Running",
+      "apiDownSeconds": 0.448,
+      "gatewayRetries": 2,
+      "storedAnswer": "{\"txnId\": \"STK-01:000005\", \"reasons\": [], \"decision\": \"ACCEPT\"}",
+      "receivedAnswer": "{\"txnId\": \"STK-01:000005\", \"reasons\": [{\"code\": \"NO_GRANTED_RUN\", \"target\": \"lot:LOT-DEMO-00002\", \"expected\": \"run_state=A\", \"observed\": \"run_state=R\"}], \"decision\": \"REJECT\"}",
+      "sameAnswer": false,
+      "twoDifferentAnswers": true
+    },
+    {
+      "number": 3,
+      "kind": "Start",
+      "txnId": "STK-01:000008",
+      "exitCode": 137,
+      "mesState": "R",
+      "equipmentState": "Running",
+      "apiDownSeconds": 0.414,
+      "gatewayRetries": 2,
+      "storedAnswer": "{\"txnId\": \"STK-01:000008\", \"reasons\": [], \"decision\": \"ACCEPT\"}",
+      "receivedAnswer": "{\"txnId\": \"STK-01:000008\", \"reasons\": [{\"code\": \"NO_GRANTED_RUN\", \"target\": \"lot:LOT-DEMO-00003\", \"expected\": \"run_state=A\", \"observed\": \"run_state=R\"}], \"decision\": \"REJECT\"}",
+      "sameAnswer": false,
+      "twoDifferentAnswers": true
+    }
+  ],
+  "rounds": [],
+  "violations": [
+    "시도 1 STK-01:000002: 같은 답이 아님. 저장 {\"txnId\": \"STK-01:000002\", \"reasons\": [], \"decision\": \"ACCEPT\"}, Gateway 는 quarantine/{\"txnId\": \"STK-01:000002\", \"reasons\": [{\"code\": \"NO_GRANTED_RUN\", \"target\": \"lot:LOT-DEMO-00001\", \"expected\": \"run_state=A\", \"observed\": \"run_state=R\"}], \"decision\": \"REJECT\"}",
+    "시도 2 STK-01:000005: 같은 답이 아님. 저장 {\"txnId\": \"STK-01:000005\", \"reasons\": [], \"decision\": \"ACCEPT\"}, Gateway 는 quarantine/{\"txnId\": \"STK-01:000005\", \"reasons\": [{\"code\": \"NO_GRANTED_RUN\", \"target\": \"lot:LOT-DEMO-00002\", \"expected\": \"run_state=A\", \"observed\": \"run_state=R\"}], \"decision\": \"REJECT\"}",
+    "시도 3 STK-01:000008: 같은 답이 아님. 저장 {\"txnId\": \"STK-01:000008\", \"reasons\": [], \"decision\": \"ACCEPT\"}, Gateway 는 quarantine/{\"txnId\": \"STK-01:000008\", \"reasons\": [{\"code\": \"NO_GRANTED_RUN\", \"target\": \"lot:LOT-DEMO-00003\", \"expected\": \"run_state=A\", \"observed\": \"run_state=R\"}], \"decision\": \"REJECT\"}",
+    "격리 3",
+    "원장 불일치: 유실 0, 없는 기록 0, 중복 0, 값 다름 1, 빈틈 0, lot 행 0: LOT-DEMO-00003: 설비에서 끝나지 않음 (MES 상태 R)"
+  ],
+  "gateway": {
+    "connected": true,
+    "spoolDepth": 0,
+    "gaps": 0,
+    "dropped": 0,
+    "deadLetters": 0,
+    "quarantined": 3,
+    "heldRequests": 0,
+    "tornReads": 0,
+    "seqResets": 0
+  },
+  "sim": {
+    "state": "Running",
+    "seq": 8,
+    "alarm": null,
+    "gaps": 0,
+    "requestsLostBeforeWire": 0,
+    "issued": 8,
+    "bits": "0000"
+  },
+  "ledger": {
+    "units": 2,
+    "lost": 0,
+    "phantom": 0,
+    "duplicated": 0,
+    "mismatched": 1,
+    "gaps": 0,
+    "lotRows": 0,
+    "findings": [
+      "LOT-DEMO-00003: 설비에서 끝나지 않음 (MES 상태 R)"
+    ],
+    "equal": false
+  },
+  "ledgerStarts": 3,
+  "seconds": 9.1,
+  "counted": 3,
+  "passed": false,
+  "partway": 0
+}

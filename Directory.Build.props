@@ -1,0 +1,20 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <LangVersion>latest</LangVersion>
+    <!-- Sdk.Web defaults to Server GC, which did not collect for 20+ minutes at 60x (docs/measurements/m0-budget.md). tests/ops/gc_config_test.sh reads the published runtimeconfig. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+  </PropertyGroup>
+  <!-- Fault: the kill points of tests/E2E.Tests/CrashInjectionTests.cs. FaultNoStored: the same build with the stored answer switched off, the negative control.
+       Release and Debug define neither, so that code is not compiled into what the demo runs. tests/ops/release_no_failpoints_test.sh searches the published files for its markers. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Fault' Or '$(Configuration)' == 'FaultNoStored'">
+    <DefineConstants>$(DefineConstants);PL_FAILPOINTS</DefineConstants>
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'FaultNoStored'">
+    <DefineConstants>$(DefineConstants);PL_NO_STORED_RESPONSE</DefineConstants>
+  </PropertyGroup>
+</Project>

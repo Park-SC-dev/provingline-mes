@@ -1,0 +1,96 @@
+{
+  "binaries": "publish-fault-nostored",
+  "kind": "TrackIn",
+  "seed": null,
+  "units": 4,
+  "attempts": [
+    {
+      "number": 1,
+      "kind": "TrackIn",
+      "txnId": "STK-01:000001",
+      "exitCode": 137,
+      "mesState": "A",
+      "equipmentState": "TrackInRequested",
+      "apiDownSeconds": 0.432,
+      "gatewayRetries": 2,
+      "storedAnswer": "{\"txnId\": \"STK-01:000001\", \"reasons\": [], \"decision\": \"ALLOW\", \"recipeNo\": null}",
+      "receivedAnswer": "{\"txnId\": \"STK-01:000001\", \"reasons\": [{\"code\": \"ALREADY_RUNNING\", \"target\": \"lot:LOT-DEMO-00001\", \"expected\": \"status=wait\", \"observed\": \"status=running\"}, {\"code\": \"EQUIPMENT_STATE\", \"target\": \"equipment:STK-01\", \"expected\": \"free_slots>=1\", \"observed\": \"free_slots=0;slot_count=1\"}], \"decision\": \"REJECT\", \"recipeNo\": null}",
+      "sameAnswer": false,
+      "twoDifferentAnswers": true
+    },
+    {
+      "number": 2,
+      "kind": "TrackIn",
+      "txnId": "STK-01:000002",
+      "exitCode": 137,
+      "mesState": "W",
+      "equipmentState": "TrackInRequested",
+      "apiDownSeconds": 0.437,
+      "gatewayRetries": 2,
+      "storedAnswer": "{\"txnId\": \"STK-01:000002\", \"reasons\": [{\"code\": \"EQUIPMENT_STATE\", \"target\": \"equipment:STK-01\", \"expected\": \"free_slots>=1\", \"observed\": \"free_slots=0;slot_count=1\"}], \"decision\": \"REJECT\", \"recipeNo\": null}",
+      "receivedAnswer": "{\"txnId\": \"STK-01:000002\", \"reasons\": [{\"code\": \"EQUIPMENT_STATE\", \"target\": \"equipment:STK-01\", \"expected\": \"free_slots>=1\", \"observed\": \"free_slots=0;slot_count=1\"}], \"decision\": \"REJECT\", \"recipeNo\": null}",
+      "sameAnswer": true,
+      "twoDifferentAnswers": false
+    },
+    {
+      "number": 3,
+      "kind": "TrackIn",
+      "txnId": "STK-01:000003",
+      "exitCode": 137,
+      "mesState": "W",
+      "equipmentState": "TrackInRequested",
+      "apiDownSeconds": 0.433,
+      "gatewayRetries": 2,
+      "storedAnswer": "{\"txnId\": \"STK-01:000003\", \"reasons\": [{\"code\": \"EQUIPMENT_STATE\", \"target\": \"equipment:STK-01\", \"expected\": \"free_slots>=1\", \"observed\": \"free_slots=0;slot_count=1\"}], \"decision\": \"REJECT\", \"recipeNo\": null}",
+      "receivedAnswer": "{\"txnId\": \"STK-01:000003\", \"reasons\": [{\"code\": \"EQUIPMENT_STATE\", \"target\": \"equipment:STK-01\", \"expected\": \"free_slots>=1\", \"observed\": \"free_slots=0;slot_count=1\"}], \"decision\": \"REJECT\", \"recipeNo\": null}",
+      "sameAnswer": true,
+      "twoDifferentAnswers": false
+    }
+  ],
+  "rounds": [],
+  "violations": [
+    "시도 1 STK-01:000001: 같은 답이 아님. 저장 {\"txnId\": \"STK-01:000001\", \"reasons\": [], \"decision\": \"ALLOW\", \"recipeNo\": null}, Gateway 는 answered/{\"txnId\": \"STK-01:000001\", \"reasons\": [{\"code\": \"ALREADY_RUNNING\", \"target\": \"lot:LOT-DEMO-00001\", \"expected\": \"status=wait\", \"observed\": \"status=running\"}, {\"code\": \"EQUIPMENT_STATE\", \"target\": \"equipment:STK-01\", \"expected\": \"free_slots>=1\", \"observed\": \"free_slots=0;slot_count=1\"}], \"decision\": \"REJECT\", \"recipeNo\": null}",
+    "원장 불일치: 유실 0, 없는 기록 1, 중복 0, 값 다름 2, 빈틈 0, lot 행 1: 번호 1: 설비가 한 일은 REJECT, MES 응답은 ALLOW; 번호 3: 설비가 한 일은 ALLOW, MES 응답은 REJECT; LOT-DEMO-00001: 설비 기록 없는 실행 행; LOT-DEMO-00001 lot 행: 설비 기록으로는 wait, 공정 1, 수량 10, 종료 없음, MES 는 running, 공정 1, 수량 10, 종료 없음"
+  ],
+  "gateway": {
+    "connected": true,
+    "spoolDepth": 0,
+    "gaps": 0,
+    "dropped": 0,
+    "deadLetters": 0,
+    "quarantined": 0,
+    "heldRequests": 0,
+    "tornReads": 0,
+    "seqResets": 0
+  },
+  "sim": {
+    "state": "TrackInRequested",
+    "seq": 3,
+    "alarm": null,
+    "gaps": 0,
+    "requestsLostBeforeWire": 0,
+    "issued": 3,
+    "bits": "1100"
+  },
+  "ledger": {
+    "units": 0,
+    "lost": 0,
+    "phantom": 1,
+    "duplicated": 0,
+    "mismatched": 2,
+    "gaps": 0,
+    "lotRows": 1,
+    "findings": [
+      "번호 1: 설비가 한 일은 REJECT, MES 응답은 ALLOW",
+      "번호 3: 설비가 한 일은 ALLOW, MES 응답은 REJECT",
+      "LOT-DEMO-00001: 설비 기록 없는 실행 행",
+      "LOT-DEMO-00001 lot 행: 설비 기록으로는 wait, 공정 1, 수량 10, 종료 없음, MES 는 running, 공정 1, 수량 10, 종료 없음"
+    ],
+    "equal": false
+  },
+  "ledgerStarts": 0,
+  "seconds": 8,
+  "counted": 3,
+  "passed": false,
+  "partway": 0
+}

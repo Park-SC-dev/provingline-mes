@@ -1,0 +1,112 @@
+{
+  "_note": "stacker-only: the M0 one-stacker path on the M1 kernel (J24) [가정, 시험 장비]. STK-01 one tray at a time, 120 ± 6 factory seconds, a tray arriving every 100 to 140 s, the 24 stacks of each tray judged with the P08 spec of db/seed/stacker-only.sql. The coils are the seeded COIL-{pole}-000001.. (no notcher runs here). Lots LOT-DEMO-n on T-n already exist (seededLots).",
+  "scenario": "stacker-only",
+  "shiftStartClock": "07:00",
+  "release": {
+    "trayGapMinS": 100,
+    "trayGapMaxS": 140,
+    "seededLots": true,
+    "_note": "[가정] M0 StackerPhysics: gap 100~140 s, drawn from the release:tray stream"
+  },
+  "trays": {
+    "prefix": "T-",
+    "digits": 5,
+    "count": 20000
+  },
+  "processSeconds": {
+    "8": 120
+  },
+  "processSpreadS": {
+    "8": 6
+  },
+  "mesTickS": 0,
+  "routeWaits": [],
+  "equipment": [
+    {
+      "code": "STK-01",
+      "type": "single",
+      "ops": [
+        8
+      ],
+      "slots": 1,
+      "pole": null,
+      "area": "assembly",
+      "scales": [
+        {
+          "characteristic": "align_mean_um",
+          "scale": 10,
+          "unit": "um"
+        },
+        {
+          "characteristic": "align_max_abs_um",
+          "scale": 10,
+          "unit": "um"
+        },
+        {
+          "characteristic": "sep_tension_n",
+          "scale": 100,
+          "unit": "N"
+        }
+      ]
+    }
+  ],
+  "measure": [
+    {
+      "op": 8,
+      "characteristic": "align_mean_um",
+      "mean": 0,
+      "sd": 87,
+      "side": "both",
+      "ngRate": 0.004,
+      "reason": "STK_MISALIGN"
+    },
+    {
+      "op": 8,
+      "characteristic": "align_max_abs_um",
+      "slot": 1,
+      "mean": 150,
+      "sd": 40,
+      "side": "none",
+      "ngRate": 0.0,
+      "reason": null
+    },
+    {
+      "op": 8,
+      "characteristic": "sep_tension_n",
+      "slot": 2,
+      "mean": 6.0,
+      "sd": 0.3,
+      "side": "none",
+      "ngRate": 0.0,
+      "reason": null
+    }
+  ],
+  "alarms": [],
+  "tools": [],
+  "materialLots": [],
+  "coilStock": {
+    "C": {
+      "first": 1,
+      "count": 700
+    },
+    "A": {
+      "first": 1,
+      "count": 700
+    }
+  },
+  "cranes": [],
+  "locations": [],
+  "recipes": [
+    {
+      "op": 7,
+      "version": 1,
+      "parameters": []
+    },
+    {
+      "op": 8,
+      "version": 1,
+      "parameters": []
+    }
+  ],
+  "recipesNote": "설비가 가진 레시피(P2 Task 7): db/seed/stacker-only.sql 의 R-07, R-08 v1, 파라미터 없음(체크섬 0xFFFF). STK-01 은 트레이 맵이라 Track-in 에 레시피를 실어 보내고, 없으면 0/0 으로 RECIPE_MISMATCH 거부됩니다."
+}

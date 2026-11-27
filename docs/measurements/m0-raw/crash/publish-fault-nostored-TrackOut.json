@@ -1,0 +1,94 @@
+{
+  "binaries": "publish-fault-nostored",
+  "kind": "TrackOut",
+  "seed": null,
+  "units": 4,
+  "attempts": [
+    {
+      "number": 1,
+      "kind": "TrackOut",
+      "txnId": "STK-01:000003",
+      "exitCode": 137,
+      "mesState": "D",
+      "equipmentState": "Idle",
+      "apiDownSeconds": 0.454,
+      "gatewayRetries": 2,
+      "storedAnswer": "{\"txnId\": \"STK-01:000003\", \"reasons\": [], \"decision\": \"ACCEPT\"}",
+      "receivedAnswer": "{\"txnId\": \"STK-01:000003\", \"reasons\": [], \"decision\": \"ACCEPT\"}",
+      "sameAnswer": true,
+      "twoDifferentAnswers": false
+    },
+    {
+      "number": 2,
+      "kind": "TrackOut",
+      "txnId": "STK-01:000006",
+      "exitCode": 137,
+      "mesState": "D",
+      "equipmentState": "TrackOutRequested",
+      "apiDownSeconds": 0.462,
+      "gatewayRetries": 2,
+      "storedAnswer": "{\"txnId\": \"STK-01:000006\", \"reasons\": [], \"decision\": \"ACCEPT\"}",
+      "receivedAnswer": "{\"txnId\": \"STK-01:000006\", \"reasons\": [], \"decision\": \"ACCEPT\"}",
+      "sameAnswer": true,
+      "twoDifferentAnswers": false
+    },
+    {
+      "number": 3,
+      "kind": "TrackOut",
+      "txnId": "STK-01:000009",
+      "exitCode": 137,
+      "mesState": "D",
+      "equipmentState": "Idle",
+      "apiDownSeconds": 0.459,
+      "gatewayRetries": 2,
+      "storedAnswer": "{\"txnId\": \"STK-01:000009\", \"reasons\": [], \"decision\": \"ACCEPT\"}",
+      "receivedAnswer": "{\"txnId\": \"STK-01:000009\", \"reasons\": [], \"decision\": \"ACCEPT\"}",
+      "sameAnswer": true,
+      "twoDifferentAnswers": false
+    }
+  ],
+  "rounds": [],
+  "violations": [
+    "원장 불일치: 유실 0, 없는 기록 0, 중복 0, 값 다름 0, 빈틈 0, lot 행 3: LOT-DEMO-00001 lot 행: 설비 기록으로는 wait, 공정 2, 수량 10, 종료 없음, MES 는 wait, 공정 3, 수량 10, 종료 없음; LOT-DEMO-00002 lot 행: 설비 기록으로는 wait, 공정 2, 수량 10, 종료 없음, MES 는 wait, 공정 3, 수량 10, 종료 없음; LOT-DEMO-00003 lot 행: 설비 기록으로는 wait, 공정 2, 수량 10, 종료 없음, MES 는 wait, 공정 3, 수량 10, 종료 없음"
+  ],
+  "gateway": {
+    "connected": true,
+    "spoolDepth": 0,
+    "gaps": 0,
+    "dropped": 0,
+    "deadLetters": 0,
+    "quarantined": 0,
+    "heldRequests": 0,
+    "tornReads": 0,
+    "seqResets": 0
+  },
+  "sim": {
+    "state": "Idle",
+    "seq": 12,
+    "alarm": null,
+    "gaps": 0,
+    "requestsLostBeforeWire": 0,
+    "issued": 12,
+    "bits": "0000"
+  },
+  "ledger": {
+    "units": 4,
+    "lost": 0,
+    "phantom": 0,
+    "duplicated": 0,
+    "mismatched": 0,
+    "gaps": 0,
+    "lotRows": 3,
+    "findings": [
+      "LOT-DEMO-00001 lot 행: 설비 기록으로는 wait, 공정 2, 수량 10, 종료 없음, MES 는 wait, 공정 3, 수량 10, 종료 없음",
+      "LOT-DEMO-00002 lot 행: 설비 기록으로는 wait, 공정 2, 수량 10, 종료 없음, MES 는 wait, 공정 3, 수량 10, 종료 없음",
+      "LOT-DEMO-00003 lot 행: 설비 기록으로는 wait, 공정 2, 수량 10, 종료 없음, MES 는 wait, 공정 3, 수량 10, 종료 없음"
+    ],
+    "equal": false
+  },
+  "ledgerStarts": 4,
+  "seconds": 15.3,
+  "counted": 3,
+  "passed": false,
+  "partway": 0
+}

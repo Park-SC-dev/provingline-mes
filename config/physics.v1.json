@@ -1,0 +1,97 @@
+{
+  "_note": "셀 물리 계수(spec/cell-physics.md v4, M2 행만). 실제 공장 값이 아닙니다. 식의 모양 등급은 _grade, 계수는 따로 적지 않으면 [가정]입니다. FactorySim.Physics 만 읽고, 이 파일의 SHA-256 은 체크포인트 physics_hash 와 상태의 scenario.physics_config_hash 에 남습니다. 값을 바꾸면 저장된 런은 재생되지 않습니다.",
+  "version": "physics.v1",
+  "die": {
+    "_grade": "D. 금형 마모를 선형으로 둡니다. 정상 마모 0.0102um/h, 6,800타/h → 1.5e-6um/타, 한도 200만 타에서 7um [가정, f1-scenario.md]. 양극(C) 금형만 burr를 만듭니다(9장 범위 밖: 음극 금형)",
+    "burr0Um": 4.0,
+    "wearUmPerStroke": 1.5e-6,
+    "overrides": {}
+  },
+  "loading": {
+    "_grade": "B (혼합 정규, 3.1절). 성분 평균과 비중은 [가정]. 성분 안 산포는 3.1절에 없어 0 [가정]. 롤 0.03, 코일 0.04, 셀 0.05 mg/cm2 [가정]",
+    "nominalMgCm2": 20.0,
+    "batchMeans": [19.92, 20.0, 20.08],
+    "batchWeights": [0.25, 0.5, 0.25],
+    "rollSd": 0.03,
+    "coilSd": 0.04,
+    "cellSd": 0.05
+  },
+  "capacity": {
+    "_grade": "A (Q = L·w·q·A, 4.1절). 80.0Ah [계산]. 셀 잡음 0.2Ah [가정]. 저용량 성분(전해액 부족 손실 대신, 7장 CAP_LOW 0.8%에 맞춘 값) 비율 1.2%, 손실 1.5~4.5% 균등 [가정]",
+    "designAh": 80.0,
+    "noiseAh": 0.2,
+    "lowFraction": 0.012,
+    "lowLossMin": 0.015,
+    "lowLossMax": 0.045
+  },
+  "stack": {
+    "_grade": "A (적층 오차 N(100,40), 값 표 C). overhang = 500 - |delta| 는 B, 표시만",
+    "deltaMeanUm": 100.0,
+    "deltaSdUm": 40.0,
+    "overhangBaseUm": 500.0
+  },
+  "short": {
+    "_grade": "D (4.4~4.5절). 전부 [가정]",
+    "burrK": 0.06,
+    "burrS": 0.35,
+    "burrKneeUm": 8.0,
+    "burrPMax": 0.5,
+    "particleP": 0.004,
+    "r0MedianOhm": 3500.0,
+    "r0LogSd": 1.2,
+    "tOnMedianH": 48.0,
+    "tOnLogSd": 0.8,
+    "tauMedianH": 4000.0,
+    "tauLogSd": 0.8,
+    "progressiveBurr": 0.35,
+    "progressiveParticle": 0.02
+  },
+  "selfDischarge": {
+    "_grade": "B. 평균 0.60mA, 로그 표준편차 0.27(평균 보존), 15도마다 2배 [확인: NMC811 18650]. 7일 약 1.37mV [계산]",
+    "i25MeanMa": 0.60,
+    "logSd": 0.27,
+    "doublingC": 15.0
+  },
+  "ocv": {
+    "_grade": "B (5.1절). SOC 30% 3.55V, dV/dSOC 1.09V [추정: Chen 2020 곡선, 다른 화학계]. OCV(SOC)는 30% 근처 직선 [가정: 6.1절 곡선은 M3]. 완화 3.6mV·1.5h, 과도 tau 336h, k_lot 3.95mV(로그 0.08), overhang 이득 0.25, 온도 0.10mV/도, 읽기 잡음 0.20mV [가정]",
+    "socTarget": 0.30,
+    "socSd": 0.0005,
+    "ocvAtTargetV": 3.55,
+    "dVdSocV": 1.09,
+    "nominalAh": 80.0,
+    "relaxMv": 3.6,
+    "relaxTauH": 1.5,
+    "transientTauH": 336.0,
+    "kLotMeanMv": 3.95,
+    "kLotLogSd": 0.08,
+    "overhangGain": 0.25,
+    "tempCoefMvPerC": 0.10,
+    "readNoiseMv": 0.20
+  },
+  "temps": {
+    "_grade": "D. RT 랙 트레이 온도 25 + N(0,1), 측정 온도 N(25,0.5) [가정]",
+    "rackMeanC": 25.0,
+    "rackSdC": 1.0,
+    "measureMeanC": 25.0,
+    "measureSdC": 0.5
+  },
+  "hipot": {
+    "_grade": "B (4.8절, 건조 스택, burr 전용 아님). 불합격 확률 0.001 + 0.00015·max(0, burr-8) [가정]. 누설 값은 규격 0.55mA 를 그 확률로 넘도록 0.081mA 산포에 놓고 측정 잡음 0.002mA [가정]",
+    "pBase": 0.001,
+    "pPerUm": 0.00015,
+    "kneeUm": 8.0,
+    "leakLimitMa": 0.55,
+    "leakSdMa": 0.081,
+    "noiseMa": 0.002
+  },
+  "measure": {
+    "_grade": "D. 측정값은 숨은 상태 + 측정기 잡음. P08 잡음 2um, P14 0.10Q, P15 1.15Q(산포 1.108, 7장 FORM_V_FAULT 1.2%를 그대로 둠). P14·P15 는 저용량 손실 전 용량(손실은 방전 P18 에서만 드러남, CAP_LOW 를 P18 에 둠), P18 Q + 0.05, P19 0.30Q [가정]",
+    "stackErrorNoiseUm": 2.0,
+    "capacity": {
+      "14": { "perAh": 0.10, "sdAh": 0.05 },
+      "15": { "perAh": 1.15, "sdAh": 1.108 },
+      "18": { "perAh": 1.0, "sdAh": 0.05 },
+      "19": { "perAh": 0.30, "sdAh": 0.05 }
+    }
+  }
+}

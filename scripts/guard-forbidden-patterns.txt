@@ -1,0 +1,26 @@
+# guard.sh reads this list (ERE, one per line; '#' lines ignored).
+# This file and guard-secret-patterns.txt are excluded from the scan so the list does not fail itself.
+# Source: design doc section 4, forbidden phrases.
+비행 시뮬레이터
+디지털 트윈
+(^|[^A-Za-z])OTS([^A-Za-z]|$)
+새로운 발명
+세계 최초
+훈련 시스템
+운영자를 채점한다
+실제 공장의 규칙이다
+실제 불량률을 예측한다
+표본 재측정이 최선이다
+MES가 있었으면 Northvolt를 막았다
+EU 규정이 셀 추적을 요구한다
+이 공장이 배터리 패스포트를 발행한다
+VDMA 또는 ISA-18\.2를 준수한다
+IATF 준수
+ASVS 준수
+VDA 5050으로 크레인을 제어한다
+전원 차단에도 안전하다
+Exactly-once로 전달한다
+해킹 불가
+OWASP 인증
+다른 공통 설비는 지목하지 않는다
+Mac 측정 완료

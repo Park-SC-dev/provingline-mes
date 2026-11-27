@@ -1,0 +1,311 @@
+/* The on-call tour. The look is ops-web's own tokens (src/index.css) mapped onto the kit's (references/looks.md). */
+.ot {
+  & .ss-stage {
+    --ss-font: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', sans-serif;
+    --ss-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+    --ss-accent: var(--primary);
+    --ss-accent-soft: var(--info-soft);
+    --ss-canvas: var(--sidebar);
+    --ss-surface: var(--surface);
+    --ss-raised: var(--surface);
+    --ss-text-strong: var(--foreground);
+    --ss-text: var(--muted-foreground);
+    --ss-text-faint: oklch(0.65 0.012 255);
+    --ss-icon: var(--muted-foreground);
+    --ss-line: var(--border);
+    --ss-line-faint: oklch(0.94 0.004 250);
+    --ss-success: var(--ok);
+    --ss-danger: var(--crit);
+    --ss-warning: var(--warn);
+    --ss-radius-sm: 7px;
+    --ss-radius-md: 10px;
+    --ss-radius-lg: 12px;
+    --ss-radius-window: 14px;
+    --ot-travel: cubic-bezier(0.45, 0, 0.1, 1);
+    --ot-arrive: cubic-bezier(0.25, 0.8, 0.25, 1);
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--background);
+    font: 13px/1.4 var(--ss-font);
+    color: var(--ss-text-strong);
+    letter-spacing: -0.005em;
+  }
+
+  /* Corner bleed: inset 32 top and left, off the bottom; the call card straddles its right edge */
+  .ot-win {
+    position: absolute;
+    top: 32px;
+    left: 32px;
+    width: 548px;
+    height: 460px;
+    box-shadow: var(--ss-shadow-hero);
+  }
+
+  .ot-rail {
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    gap: 4px;
+    padding: 6px 0;
+    color: var(--ss-icon);
+  }
+
+  .ot-rail__item {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 32px;
+    border-radius: var(--ss-radius-sm);
+  }
+
+  .ot-rail__item[data-active] {
+    background: var(--ss-surface);
+    color: var(--ss-text-strong);
+    box-shadow: 0 0 0 1px var(--ss-line);
+  }
+
+  .ot-body {
+    height: 100%;
+    padding: 18px 20px 0;
+    background: var(--ss-surface);
+  }
+
+  .ot-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .ot-title { font-size: 15px; font-weight: 600; }
+
+  .ot-count {
+    padding: 0 7px;
+    border-radius: var(--ss-radius-pill);
+    background: var(--muted);
+    color: var(--ss-text);
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 20px;
+    font-variant-numeric: tabular-nums;
+    will-change: transform;
+  }
+
+  .ot-list { border-top: 1px solid var(--ss-line-faint); }
+
+  .ot-row {
+    display: grid;
+    grid-template-columns: 10px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    height: 58px;
+    border-bottom: 1px solid var(--ss-line-faint);
+    white-space: nowrap;
+    /* rows below the opening one are carried down; a layer keeps their words from stepping */
+    will-change: transform;
+  }
+
+  .ot-row--filler { grid-template-columns: 10px minmax(0, 1fr); }
+  .ot-row--filler .ot-lines, .ot-row:not([data-focus]) .ot-lines { gap: 8px; }
+
+  .ot-lines {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .ot-lines .ss-bar { max-width: 100%; }
+
+  .ot-code {
+    font-family: var(--ss-mono);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .ot-sub {
+    color: var(--ss-text);
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  /* A stop is a square, a running machine a dot: one mark that morphs, colour and shape together */
+  .ot-mark {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: var(--crit);
+    transition: border-radius 0.3s ease, background-color 0.2s ease, scale 0.3s ease;
+  }
+
+  .ot-mark[data-run] { border-radius: 50%; background: var(--ok); scale: 0.8; }
+  .ot-mark--queue { border-radius: 50%; background: var(--warn); scale: 0.8; }
+
+  /* The row's end opens when the page starts: the duty tag and the pill fade in as their room opens */
+  .ot-end {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    opacity: 0;
+    translate: 6px 0;
+    will-change: transform;
+    transition: opacity 0.4s ease, translate 0.6s var(--ot-arrive);
+  }
+
+  .ot-end[data-on] { opacity: 1; translate: 0 0; }
+
+  .ot-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    padding: 0 7px;
+    border: 1px solid var(--ss-line);
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .ot-tag svg { color: var(--ss-text); }
+
+  .ot-tag i {
+    padding: 0 4px;
+    border-radius: 4px;
+    background: var(--muted);
+    color: var(--ss-text);
+    font: 600 10px/16px var(--ss-mono);
+    font-style: normal;
+  }
+
+  /* The product's StatusPill: tone, mark and word in one pill */
+  .ot-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--warn-soft);
+    color: oklch(0.45 0.1 65);
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .ot-pill i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .ot-pill[data-tone='ok'] { background: var(--ok-soft); color: var(--ok); }
+
+  /* The call card: the Korean call log, a satellite straddling the window's right edge over its quiet rows */
+  .ot-card {
+    position: absolute;
+    top: 168px;
+    left: 420px;
+    width: 308px;
+    border-radius: 14px;
+    background: var(--ss-raised);
+    box-shadow: var(--ss-shadow-satellite);
+    opacity: 0;
+    translate: 0 -12px;
+    will-change: transform;
+    transition: opacity 0.5s ease, translate 0.7s var(--ot-travel);
+  }
+
+  .ot-card[data-in] {
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity 0.6s ease, translate 0.9s var(--ot-arrive);
+  }
+
+  .ot-card__head {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--ss-line-faint);
+  }
+
+  .ot-name { font-size: 13px; font-weight: 600; line-height: 1.3; }
+
+  .ot-outcome {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--ss-text);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: color 0.2s ease;
+  }
+
+  .ot-outcome[data-done] { color: var(--ok); }
+
+  /* Closed rows of the thread take no room: each opening part brings its own space above it */
+  .ot-thread { padding: 4px 14px 14px; }
+  .ot-q, .ot-thinking, .ot-a { padding-top: 10px; }
+
+  .ot-q { display: flex; justify-content: flex-end; }
+
+  .ot-q span {
+    max-width: 86%;
+    padding: 7px 12px;
+    border-radius: 14px 6px 14px 14px;
+    background: color-mix(in oklab, var(--primary) 10%, var(--surface));
+    font-size: 13px;
+    line-height: 1.45;
+    white-space: normal;
+    word-break: keep-all;
+  }
+
+  .ot-thinking {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--ss-text);
+    font-size: 12.5px;
+  }
+
+  .ot-a { display: grid; justify-items: start; gap: 5px; }
+
+  .ot-who { padding: 0 2px; color: var(--ss-text); font-size: 11px; }
+
+  .ot-stream {
+    max-width: 92%;
+    padding: 7px 12px;
+    border-radius: 6px 14px 14px 14px;
+    background: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+    word-break: keep-all;
+  }
+
+  .ot-tool {
+    padding: 0 2px;
+    color: var(--ss-text);
+    font-size: 11px;
+    opacity: 0;
+    translate: 0 3px;
+    will-change: transform;
+    transition: opacity 0.35s ease, translate 0.45s var(--ot-arrive);
+  }
+
+  .ot-tool[data-on] { opacity: 1; translate: 0 0; }
+
+  /* Compact (358): the window cropped to the list, off the right; the card in front of its quiet lower rows */
+  & .ss-stage[data-layout='compact'] .ot-win { left: 16px; top: 16px; width: 380px; height: 440px; }
+  & .ss-stage[data-layout='compact'] .ot-body { padding: 16px 16px 0; }
+  & .ss-stage[data-layout='compact'] .ot-row { padding-right: 38px; height: 52px; }
+  & .ss-stage[data-layout='compact'] .ot-head { margin-bottom: 8px; }
+  & .ss-stage[data-layout='compact'] .ot-card { left: 16px; top: 149px; width: 326px; }
+  & .ss-stage[data-layout='compact'] .ot-card__head { padding: 10px 12px; }
+  & .ss-stage[data-layout='compact'] .ot-thread { padding: 2px 12px 10px; }
+  & .ss-stage[data-layout='compact'] :is(.ot-stream, .ot-q span) { padding-block: 6px; }
+  & .ss-stage[data-layout='compact'] :is(.ot-q, .ot-thinking, .ot-a) { padding-top: 8px; }
+}

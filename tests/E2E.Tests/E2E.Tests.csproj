@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Npgsql" />
+    <PackageReference Include="Dapper" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
+    <PackageReference Include="Microsoft.Playwright" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <Using Include="Xunit" />
+    <ProjectReference Include="..\..\src\Eap.Gateway\Eap.Gateway.csproj" />
+    <ProjectReference Include="..\..\src\FactorySim\FactorySim.csproj" />
+    <ProjectReference Include="..\..\src\Ops.Console\Ops.Console.csproj" />
+    <!-- In-process with fake speech and LLM for the on-call screens (OnCallHost); aliased because every host has its own Program. -->
+    <ProjectReference Include="..\..\src\OnCall\OnCall.csproj" Aliases="oncall" />
+    <ProjectReference Include="..\..\src\Plant.Api\Plant.Api.csproj" />
+    <ProjectReference Include="..\..\src\Plant.Checkpoint\Plant.Checkpoint.csproj" />
+    <ProjectReference Include="..\..\src\Plant.Migrator\Plant.Migrator.csproj" />
+    <ProjectReference Include="..\..\src\ProvingLine.Contracts\ProvingLine.Contracts.csproj" />
+    <Compile Include="..\Db.Tests\TestDb.cs" Link="TestDb.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,188 @@
+{
+  "_note": "셀 물리 계수 v2(spec/cell-physics.md v4, M2 행만; v1 은 옛 체크포인트의 해시를 위해 그대로 둡니다). 새 숫자는 섹션 _grade 에 [V] 벤더·업계 문서, [P] 논문·특허·표준, [N] 기사·채용공고, [E] 추정, [가정] 프로젝트 가정 중 하나로 등급을 답니다. 실제 공장 값이 아닙니다. 식의 모양 등급은 _grade, 계수는 따로 적지 않으면 [가정]입니다. FactorySim.Physics 만 읽고, 이 파일의 SHA-256 은 체크포인트 physics_hash 와 상태의 scenario.physics_config_hash 에 남습니다. 값을 바꾸면 저장된 런은 재생되지 않습니다.",
+  "version": "physics.v2",
+  "die": {
+    "_grade": "D. 금형 마모를 선형으로 둡니다. 정상 마모 0.0102um/h, 6,800타/h → 1.5e-6um/타, 한도 200만 타에서 7um [가정, f1-scenario.md]. 양극(C) 금형만 burr를 만듭니다(9장 범위 밖: 음극 금형)",
+    "burr0Um": 4.0,
+    "wearUmPerStroke": 1.5e-6,
+    "overrides": {}
+  },
+  "loading": {
+    "_grade": "B (혼합 정규, 3.1절). 성분 평균과 비중은 [가정]. 성분 안 산포는 3.1절에 없어 0 [가정]. 롤 0.03, 코일 0.04, 셀 0.05 mg/cm2 [가정]",
+    "nominalMgCm2": 20.0,
+    "batchMeans": [19.92, 20.0, 20.08],
+    "batchWeights": [0.25, 0.5, 0.25],
+    "rollSd": 0.03,
+    "coilSd": 0.04,
+    "cellSd": 0.05
+  },
+  "capacity": {
+    "_grade": "A (Q = L·w·q·A, 4.1절). 80.0Ah [계산]. 셀 잡음 0.2Ah [가정]. 저용량 성분(전해액 부족 손실 대신, 7장 CAP_LOW 0.8%에 맞춘 값) 비율 1.2%, 손실 1.5~4.5% 균등 [가정]",
+    "designAh": 80.0,
+    "noiseAh": 0.2,
+    "lowFraction": 0.012,
+    "lowLossMin": 0.015,
+    "lowLossMax": 0.045
+  },
+  "stack": {
+    "_grade": "정렬 오차 N(0, 87) 양측, 한계 ±250um (spec 4.3, 보고서 5번). 평균 0 [가정, 부호 있는 오차로 바꿈]. 표준편차 87 = 250/Φ⁻¹(0.998), 양측 ±250에서 STK_MISALIGN 0.4% 유지 [E 계산]. 한계 ±250um = 업계 가이드 ±200~300um(RWTH PEM)의 가운데 [V, 고른 값은 가정]. 장당 산포 15um [E]. overhang = 500 - |delta| 는 B, 표시만",
+    "deltaMeanUm": 0.0,
+    "deltaSdUm": 87.0,
+    "sheetSdUm": 15.0,
+    "overhangBaseUm": 500.0
+  },
+  "overhang": {
+    "_grade": "P09 슬롯 3 최소 오버행(보고서 14번, P2 Task 8). 별도 X선·CT 공정을 더하지 않고 P09 Hi-pot 스테이션에 X선 검사가 붙은 결합 설비로 봅니다 [가정; 실제 라인은 별도 검사 공정 V Nikon, Zeiss]. 값 = stack.overhangBaseUm - |delta| - cornerSdUm × max(z1..z4), 코너 4개의 정규 z 는 설비 aux 난수에서(8 draw). 코너 산포 20 µm [E]. 규격 하한 100 µm(시드) [V 최소 오버행 100 µm 권고 — IEEE 1725 원문 미확인]. 정렬 한계 ±250 안의 스택은 500 - 250 - 60 ≫ 100 이라 평상 NG 약 0 [계산]",
+    "cornerSdUm": 20.0
+  },
+  "short": {
+    "_grade": "D (4.4~4.5절). 전부 [가정]",
+    "burrK": 0.06,
+    "burrS": 0.35,
+    "burrKneeUm": 8.0,
+    "burrPMax": 0.5,
+    "particleP": 0.004,
+    "r0MedianOhm": 3500.0,
+    "r0LogSd": 1.2,
+    "tOnMedianH": 48.0,
+    "tOnLogSd": 0.8,
+    "tauMedianH": 4000.0,
+    "tauLogSd": 0.8,
+    "progressiveBurr": 0.35,
+    "progressiveParticle": 0.02
+  },
+  "selfDischarge": {
+    "_grade": "B. 평균 0.60mA, 로그 표준편차 0.27(평균 보존), 15도마다 2배 [확인: NMC811 18650]. 7일 약 1.37mV [계산]",
+    "i25MeanMa": 0.60,
+    "logSd": 0.27,
+    "doublingC": 15.0
+  },
+  "ocv": {
+    "_grade": "B (5.1절). SOC 30% 3.55V, dV/dSOC 1.09V [추정: Chen 2020 곡선, 다른 화학계]. OCV(SOC)는 30% 근처 직선 [가정: 6.1절 곡선은 M3]. 완화 3.6mV·1.5h, 과도 tau 336h, k_lot 3.95mV(로그 0.08), overhang 이득 0.25, 온도 0.10mV/도, 읽기 잡음 0.20mV [가정]",
+    "socTarget": 0.30,
+    "socSd": 0.0005,
+    "ocvAtTargetV": 3.55,
+    "dVdSocV": 1.09,
+    "nominalAh": 80.0,
+    "relaxMv": 3.6,
+    "relaxTauH": 1.5,
+    "transientTauH": 336.0,
+    "kLotMeanMv": 3.95,
+    "kLotLogSd": 0.08,
+    "overhangGain": 0.25,
+    "tempCoefMvPerC": 0.10,
+    "readNoiseMv": 0.20
+  },
+  "temps": {
+    "_grade": "D. RT 랙 트레이 온도 25 + N(0,1), 측정 온도 N(25,0.5) [가정]",
+    "rackMeanC": 25.0,
+    "rackSdC": 1.0,
+    "measureMeanC": 25.0,
+    "measureSdC": 0.5
+  },
+  "env": {
+    "_grade": "환경값 요약(spec 6.5, 보고서 17번, P2 Task 8). 드라이룸 이슬점 = dewMeanC + dewSdC × z, 공장 1시간 칸마다 phys:env:dry:{floor(t/3600)} 에서 정규 1개 [spec 6.5: -45 ± 0.8 °C 가정; 드라이룸 -40 °C 이하 P]. spec 의 OU(시상수 2 h) 대신 시간 칸 상수로 단순화 [가정]. MES 상한 -40 °C(시드, DRYROOM_DEW), 경보 -35 °C 는 문서만 [가정]. P13 Pre-aging 온도 25 + N(0, 0.5) [E], P16 HT 챔버 60 + N(0, 0.5) [spec 6.5 가정; V LGES 60–70 °C], 트레이·공정마다 phys:tray:{lot}:chamber:{op} 에서 정규 1개. P21 은 트레이의 숨은 랙 온도(temps.rackMeanC, TrayConditions.RackC)를 그대로 평균으로 씀. 최소·최대 = 평균 ∓ spreadC 0.3 [E]. 랙 위치별 실측 온도는 공개 자료 없음 [미확인]",
+    "dewMeanC": -45.0,
+    "dewSdC": 0.8,
+    "preAgingMeanC": 25.0,
+    "preAgingSdC": 0.5,
+    "chamberMeanC": 60.0,
+    "chamberSdC": 0.5,
+    "spreadC": 0.3
+  },
+  "hipot": {
+    "_grade": "B (4.8절, 건조 스택, burr 전용 아님). 불합격 확률 0.001 + 0.00015·max(0, burr-8) [가정]. 판정은 절연저항 하한 200 MΩ(보고서 2번). 옛 값(누설 0.30 mA 중심, 규격 0.55 mA)은 250 V에서 0.30 mA ÷ 250 V = 0.83 MΩ 이라 200 MΩ 사례보다 약 240배 나쁨 [E 계산]. 시험 전압 250 V [P CJEE 2026 스택 250 V; V Hioki 100–500 V]. IR 한계 200 MΩ [V 업계 블로그 Tycorun ≥200 MΩ 사례]. IR 로그 산포 0.2966 = ln(500/200)/Φ⁻¹(0.999), 정상 중앙값 500 MΩ 가 P_ng=0.001 에서 나오게 함 [E 계산, 중앙값 500 MΩ 은 E]. 측정 잡음 로그 0.01, 전압 잡음 0.1 V [E]. 인가 시간 표준과 누설 한계는 공개 자료 없음 [미확인]",
+    "pBase": 0.001,
+    "pPerUm": 0.00015,
+    "kneeUm": 8.0,
+    "testVoltageV": 250.0,
+    "irLimitMohm": 200.0,
+    "irLogSd": 0.2966,
+    "irNoiseLog": 0.01,
+    "voltageNoiseV": 0.1
+  },
+  "slurry": {
+    "_grade": "P01 실험실 값(믹서 HMI 입력, 배치 Track-out 요약 [가정]). 고형분 평균 72 wt% [P TA Instruments 상용 NMC 슬러리 72 wt%], sd 0.6 [E]. 점도 평균 10,000 cP, sd 1,000 [E 5,000–15,000 cP 범위에서]. 양극(NMC) 슬러리 값이고 음극 슬러리 값은 만들지 않습니다 [미확인]. 양산 점도 관리 범위는 [미확인]",
+    "solidMeanPct": 72.0,
+    "solidSdPct": 0.6,
+    "viscosityMeanCp": 10000.0,
+    "viscositySdCp": 1000.0
+  },
+  "coater": {
+    "_grade": "P03 로딩 게이지. 속도 60 m/min [가정; 범위 30–100 m/min V Hirano], 편도 스캔 3 s [V Yokogawa] → 프로파일 간격 3 m, 3,000 m 모롤에 1,000개 [E 계산]. 롤 길이 3,000 m = NewLots.MotherRollM [가정]. 프로파일 산포 0.10, 게이지 잡음 0.02 mg/cm2 [E]. NG 길이는 공칭 20.0 에서 0.4 mg/cm2 넘게 벗어난 프로파일 × 3 m [P Yourey 2020 ±0.4 mg/cm2 모델링 가정, 원문 미열람]. 건조 후 압연 전 코팅 밀도 2.5 g/cm3 [E]",
+    "lineSpeedMMin": 60.0,
+    "scanS": 3.0,
+    "rollLengthM": 3000.0,
+    "profileSdMgCm2": 0.10,
+    "gaugeSdMgCm2": 0.02,
+    "ngBandMgCm2": 0.4,
+    "coatDensityPreGCm3": 2.5
+  },
+  "calender": {
+    "_grade": "P04. 두께 = 10 × 로딩 / (진밀도 × (1 − ε)) (면당 um). 진밀도 4.85 g/cm3 [E]. 공극률 ε ~ N(0.30, 0.01) (3.1절, 롤마다 phys:roll:{code}:eps) [P KIT 상용 약 30 %]. 속도 80 m/min [가정]. 양극 계수이고 음극 두께·공극률·밀도는 만들지 않습니다 [미확인]",
+    "trueDensityGCm3": 4.85,
+    "porosityMean": 0.30,
+    "porositySd": 0.01,
+    "lineSpeedMMin": 80.0
+  },
+  "slitter": {
+    "_grade": "P05 폭 평균 300.0 mm [가정], sd 0.05 mm [E]. 슬리터 속도는 공개 근거가 없어 보내지 않습니다 [미확인]",
+    "widthMeanMm": 300.0,
+    "widthSdMm": 0.05
+  },
+  "dryer": {
+    "_grade": "P06 칼 피셔 수분, 건조 배치마다 표본 1개 [P]. 평균 250 ppm, sd 30 [E]. 건조 존 수·잔류 NMP 는 [미확인]",
+    "moistureMeanPpm": 250.0,
+    "moistureSdPpm": 30.0
+  },
+  "notcher": {
+    "_grade": "P07 탭 CCD 치수 검사 NG 수 [V Lead CCD 검사·NG 라벨링]. 코일 30,000장 = NewLots.CoilSheets, 장당 NG 확률 5e-5 [E] → 이항(30,000, 5e-5), 평균 1.5장. 벤더 burr 수치는 설비 성능 상한이지 공정 관리 한계가 아닙니다",
+    "tabsPerCoil": 30000,
+    "tabNgRate": 5e-5
+  },
+  "acir": {
+    "_grade": "ACIR(1 kHz 교류 내부저항) 셀 참값 N(0.50, 0.03) mΩ [E: 대형 NCM 0.2–1.0 mΩ] (LFP 272 Ah 0.12 ± 0.05 mΩ [V Lishen]는 다른 화학계 참고). 셀마다 cell:{stack_code}:x 에서 한 번(정규 1개, 2 draw), P20·P22 가 같은 참값을 읽고 측정기 잡음 N(0, 0.002) mΩ 만 다름 [E; 분해능 0.1 µΩ V Hioki BT3562A]",
+    "meanMohm": 0.50,
+    "sdMohm": 0.03,
+    "noiseMohm": 0.002
+  },
+  "channel": {
+    "_grade": "충방전 채널 고정 편차 N(0, 0.10) Ah, 채널(랙, 랙 자리, 트레이 위치)마다 phys:channel:{rack}:{slot}:{pos} 에서 한 번 [E 계산: 정확도 ±(0.05 % 설정 + 0.05 % FS) V MDL/Chroma → 100 A 채널 0.33C 방전에서 ±0.2 Ah 를 2σ로]. P14·P15·P18·P19 측정값에만 더하고 숨은 용량은 그대로",
+    "sdAh": 0.10
+  },
+  "formation": {
+    "_grade": "P15 화성 스텝 요약(6.2절, 보고서 9번). 종료 전압 = 4.20 V [P US10794960B2 4.2 V 충전] + 0.0040 V [E] × (충전량 - 1.15 × 설계 용량)/chargeSdAh, 충전량은 P15 charge_ah 와 같은 z(채널 편차 제외, 판정 G8). chargeSdAh 1.136842 [가정, 조정: 2.7 Ah × 0.0040 V / 0.0095 V로 옛 하한 89.3 Ah를 4.1905 V에 맞춤]. 1 mV 태그가 반올림하므로 쓴 값이 4.191 미만인 셀 = 충전량 89.3 Ah 미만인 셀(1.2 %가 그대로; 1.2 Ah 로 두면 4.191 V 가 89.15 Ah 가 되어 약 1.0 %) 최고 온도 25 °C + ΔT, ΔT ~ N(1.5, 0.4) [V 첫 충전 중 상승 <3 °C 권장 batterydesign; 평균·산포 E]. 쿨롱 효율 N(0.92, 0.003) [6.2절 Q_irr 8 % 가정; 산포 E]",
+    "endVNominalV": 4.20,
+    "endVPerSdV": 0.0040,
+    "chargeSdAh": 1.136842,
+    "ambientC": 25.0,
+    "tempRiseMeanC": 1.5,
+    "tempRiseSdC": 0.4,
+    "coulombicEffMean": 0.92,
+    "coulombicEffSd": 0.003
+  },
+  "formationCurve": {
+    "_grade": "P15 충전 곡선 파일(6.2절, 보고서 16번, P2 Task 5). 상태 CONTACT_CHECK → CC_CHARGE → CV_CHARGE 만(REST 는 이 곡선 밖) [가정]. 접촉 점검 10 s 무전류 [가정]. CC 전류 0.2C = 16 A [6.2절 전류 0.1C~0.5C, 값 표 C 등급 A; 0.2C 고른 것은 가정]. CV 는 종료 전압(스텝 요약 end_v)에서 전류가 0.05C 까지 지수로 줄어듦 [가정]. 충전량 중 CC 몫 N(0.85, 0.02), 0.5~0.98 로 자름 [가정]. 직류 저항 N(1.0, 0.1) mΩ [E: ACIR 0.5 mΩ 의 약 2배]. 전압 모양은 6.1절 Chen 2020 OCV 곡선(다른 화학계, 모양 참고용) + I·R, 시작 SOC 는 P14 예비 충전량(measure.capacity.14.perAh, P2 Task 8 부터 0.32) [가정], 끝을 end_v 에 맞춰 늘림. 셀 온도는 CC 끝에서 최고 온도(max_temp_c)에 닿고 CV 동안 시정수 1800 s 로 식음 [가정]. 기록 조건 ΔV ≥ 10 mV 또는 ΔI ≥ 200 mA 또는 60 s 경과 [V Neware 기록 조건; 60 s 는 가정]. 난수는 phys:curve:{stack} 에서 정규 2개(4 draw) 뿐",
+    "cRate": 0.2,
+    "contactS": 10,
+    "ccShareMean": 0.85,
+    "ccShareSd": 0.02,
+    "cutoffC": 0.05,
+    "dcrMeanMohm": 1.0,
+    "dcrSdMohm": 0.1,
+    "tempTauS": 1800,
+    "recordDv": 0.010,
+    "recordDi": 0.2,
+    "recordS": 60
+  },
+  "measure": {
+    "_grade": "D. 측정값은 숨은 상태 + 측정기 잡음. P08 잡음 2um, P14 0.32Q(Pre-charge 목표 SOC 32 %, P2 Task 8; 옛 0.10Q) [P 1차 화성 SOC 30–40 %; 목표 30–35 %], P15 1.15Q(산포 1.108, 7장 FORM_V_FAULT 1.2%를 그대로 둠). P14·P15 는 저용량 손실 전 용량(손실은 방전 P18 에서만 드러남, CAP_LOW 를 P18 에 둠), P18 Q + 0.05, P19 0.30Q [가정]",
+    "stackErrorNoiseUm": 2.0,
+    "capacity": {
+      "14": { "perAh": 0.32, "sdAh": 0.05 },
+      "15": { "perAh": 1.15, "sdAh": 1.108 },
+      "18": { "perAh": 1.0, "sdAh": 0.05 },
+      "19": { "perAh": 0.30, "sdAh": 0.05 }
+    }
+  }
+}

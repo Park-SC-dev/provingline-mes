@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The cell's hidden state and the physics that makes it ("tool.burr ... MES 쪽 코드에서 참조하면 컴파일이 실패하게 프로젝트를 나눕니다").
+    Only FactorySim references this project. Plant.Mes, Plant.Api, Eap.Gateway and Ops.Console must never: Sim.Tests PhysicsTests checks their project files
+    and assemblies. It references nothing of the repository either. config/physics.v2.json (the file config/line1.json physics.file names) is copied beside the binaries by FactorySim (its config/*.json item).
+  -->
+</Project>

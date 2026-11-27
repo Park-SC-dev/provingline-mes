@@ -1,0 +1,2779 @@
+{
+  "_note": "시험 전용 [가정]: line1.json 과 같고 장시간 공정 시간, 경로 시간 제약, 사건 정지 시간(mttrS, pmS, toolChangeS)만 1/100. scripts/gen-ci-variants.py 가 만듭니다. 직접 고치지 마세요.",
+  "_degNote": "[가정] DEG 는 4대입니다(Task 11 판정 b). 3대면 P17 정상 부하가 약 94.5%(3 x 720초 / 254초 투입)라 현실적인 설계점이 아니어서, 4대로 약 71% [계산]. process-units 2장의 3대와 다릅니다",
+  "scenario": "line1-ci",
+  "shiftStartClock": "07:00",
+  "factoryEpochDate": "2026-11-07",
+  "factoryEpochNote": "[가정] 공장 0초의 달력 날짜(P2 Task 10). 0초 = 이 날짜의 shiftStartClock(A조 시작, J23)이고, 셀 데이터 꾸러미 API의 madeMonth 가 이 달력으로 정해집니다. 가상 공장의 가상 달력입니다",
+  "events": {
+    "shiftSlowFactor": 0.9,
+    "shiftSlowWindowS": 1800,
+    "mtbfS": 144000,
+    "mttrS": 36,
+    "pmS": 72,
+    "toolChangeS": 36,
+    "firstArticleBurrUm": {
+      "min": 2.0,
+      "max": 7.0
+    }
+  },
+  "eventsNote": "[가정] 현실감 사건(process-units 9장, J9, J22, J41), 전부 가상값. 교대: 공장 0초 = shiftStartClock = A조 시작, 12시간 2개 조, 교대 시각 앞뒤 30분(shiftSlowWindowS)은 롤·배치·단품 설비의 공정 시간이 1/shiftSlowFactor 배(속도 90%). 고장: 롤·배치·단품 설비와 크레인만(line 1: 39대 = 핸드셰이크 55대 − 장시간 묶음 4 − 충방전 랙 12, 이 둘은 고장 없음, J41. DEG-4 를 더해 38→39), 가동 시간 평균 mtbfS(40시간)의 지수 분포, 복구 mttrS(1시간) 고정, 경보 코드는 그 설비 유형의 alarms 에서 고름. PM: MES의 PM_DUE 거부 뒤 설비가 비면 PmStarted, pmS(2시간) 뒤 PmDone. 금형 교체: TOOL_LIMIT 거부 뒤 비면 toolChangeS(1시간) 뒤 ToolChanged(그 노칭기의 다음 보관 금형, 초품 burr는 firstArticleBurrUm 사이 균등). 사건은 설비가 빈 때만 일어납니다(J22). 난수는 equipment:<code>:events 열 하나(측정기 열과 분리). mtbfS 를 null 로 두면 고장이 없습니다",
+  "release": {
+    "trayIntervalS": 254,
+    "batchIntervalS": 31765,
+    "_note": "[계산] 24트레이/340셀/시간 = 254초, 3,000m/340셀/시간 = 31,765초"
+  },
+  "trays": {
+    "prefix": "T-",
+    "digits": 5,
+    "count": 4400,
+    "_note": "[계산] db/seed/line1.sql 의 빈 트레이 T-00001~T-04400. FactorySim 은 MES 표를 읽지 않으므로 같은 수를 여기에 둡니다"
+  },
+  "processSeconds": {
+    "1": 14400,
+    "2": 7200,
+    "3": 3000,
+    "4": 2250,
+    "5": 1800,
+    "6": 57600,
+    "7": 6000,
+    "8": 960,
+    "9": 192,
+    "10": 192,
+    "11": 360,
+    "12": 960,
+    "13": 1296,
+    "14": 108,
+    "15": 432,
+    "16": 864,
+    "17": 720,
+    "18": 216,
+    "19": 36,
+    "20": 120,
+    "21": 6048,
+    "22": 120,
+    "23": 360,
+    "24": 864,
+    "25": 0
+  },
+  "processSecondsNote": "[추정/가정] spec/process-units.md 2장. P02 는 이송 완료까지의 최소 대기, P24 는 창고 체류 하한, P25 는 즉시. P13 Pre-aging 은 36시간(129,600 s), P14 Track-in 최소 대기도 P12 Track-out 에서 129,600 s(최대 72시간 그대로) [P US10794960B2 24–72 h, V LGES 1.5–3일] (P2 Task 8, 보고서 17번)",
+  "routeWaits": [
+    {
+      "op": 3,
+      "waitFromOp": 2,
+      "minS": 72,
+      "maxS": 432
+    },
+    {
+      "op": 14,
+      "waitFromOp": 12,
+      "minS": 1296,
+      "maxS": 2592
+    },
+    {
+      "op": 17,
+      "waitFromOp": 15,
+      "minS": 864,
+      "maxS": 2592
+    },
+    {
+      "op": 20,
+      "waitFromOp": 19,
+      "minS": 144,
+      "maxS": 864
+    },
+    {
+      "op": 22,
+      "waitFromOp": 20,
+      "minS": 6048,
+      "maxS": 6912
+    },
+    {
+      "op": 25,
+      "waitFromOp": 23,
+      "minS": 864,
+      "maxS": null
+    }
+  ],
+  "equipment": [
+    {
+      "code": "MIX-C1",
+      "type": "batch",
+      "ops": [
+        1
+      ],
+      "slots": 1,
+      "pole": "C",
+      "area": "electrode",
+      "scales": []
+    },
+    {
+      "code": "MIX-A1",
+      "type": "batch",
+      "ops": [
+        1
+      ],
+      "slots": 1,
+      "pole": "A",
+      "area": "electrode",
+      "scales": []
+    },
+    {
+      "code": "TANK-1",
+      "type": "batch",
+      "ops": [
+        2
+      ],
+      "slots": 1,
+      "pole": null,
+      "area": "electrode",
+      "scales": []
+    },
+    {
+      "code": "TANK-2",
+      "type": "batch",
+      "ops": [
+        2
+      ],
+      "slots": 1,
+      "pole": null,
+      "area": "electrode",
+      "scales": []
+    },
+    {
+      "code": "TANK-3",
+      "type": "batch",
+      "ops": [
+        2
+      ],
+      "slots": 1,
+      "pole": null,
+      "area": "electrode",
+      "scales": []
+    },
+    {
+      "code": "TANK-4",
+      "type": "batch",
+      "ops": [
+        2
+      ],
+      "slots": 1,
+      "pole": null,
+      "area": "electrode",
+      "scales": []
+    },
+    {
+      "code": "COAT-C1",
+      "type": "roll",
+      "ops": [
+        3
+      ],
+      "slots": 1,
+      "pole": "C",
+      "area": "electrode",
+      "scales": []
+    },
+    {
+      "code": "COAT-A1",
+      "type": "roll",
+      "ops": [
+        3
+      ],
+      "slots": 1,
+      "pole": "A",
+      "area": "electrode",
+      "scales": []
+    },
+    {
+      "code": "CAL-C1",
+      "type": "roll",
+      "ops": [
+        4
+      ],
+      "slots": 1,
+      "pole": "C",
+      "area": "electrode",
+      "scales": []
+    },
+    {
+      "code": "CAL-A1",
+      "type": "roll",
+      "ops": [
+        4
+      ],
+      "slots": 1,
+      "pole": "A",
+      "area": "electrode",
+      "scales": []
+    },
+    {
+      "code": "SLIT-C1",
+      "type": "roll",
+      "ops": [
+        5
+      ],
+      "slots": 1,
+      "pole": "C",
+      "area": "electrode",
+      "scales": []
+    },
+    {
+      "code": "SLIT-A1",
+      "type": "roll",
+      "ops": [
+        5
+      ],
+      "slots": 1,
+      "pole": "A",
+      "area": "electrode",
+      "scales": []
+    },
+    {
+      "code": "VD-1",
+      "type": "batch",
+      "ops": [
+        6
+      ],
+      "slots": 16,
+      "pole": null,
+      "area": "electrode",
+      "scales": []
+    },
+    {
+      "code": "VD-2",
+      "type": "batch",
+      "ops": [
+        6
+      ],
+      "slots": 16,
+      "pole": null,
+      "area": "electrode",
+      "scales": []
+    },
+    {
+      "code": "NOTCH-C1",
+      "type": "roll",
+      "ops": [
+        7
+      ],
+      "slots": 1,
+      "pole": "C",
+      "area": "electrode",
+      "scales": []
+    },
+    {
+      "code": "NOTCH-C2",
+      "type": "roll",
+      "ops": [
+        7
+      ],
+      "slots": 1,
+      "pole": "C",
+      "area": "electrode",
+      "scales": []
+    },
+    {
+      "code": "NOTCH-A1",
+      "type": "roll",
+      "ops": [
+        7
+      ],
+      "slots": 1,
+      "pole": "A",
+      "area": "electrode",
+      "scales": []
+    },
+    {
+      "code": "NOTCH-A2",
+      "type": "roll",
+      "ops": [
+        7
+      ],
+      "slots": 1,
+      "pole": "A",
+      "area": "electrode",
+      "scales": []
+    },
+    {
+      "code": "STK-1",
+      "type": "single",
+      "ops": [
+        8
+      ],
+      "slots": 1,
+      "pole": null,
+      "area": "assembly",
+      "scales": [
+        {
+          "characteristic": "align_mean_um",
+          "scale": 10,
+          "unit": "um"
+        },
+        {
+          "characteristic": "align_max_abs_um",
+          "scale": 10,
+          "unit": "um"
+        },
+        {
+          "characteristic": "sep_tension_n",
+          "scale": 100,
+          "unit": "N"
+        }
+      ]
+    },
+    {
+      "code": "STK-2",
+      "type": "single",
+      "ops": [
+        8
+      ],
+      "slots": 1,
+      "pole": null,
+      "area": "assembly",
+      "scales": [
+        {
+          "characteristic": "align_mean_um",
+          "scale": 10,
+          "unit": "um"
+        },
+        {
+          "characteristic": "align_max_abs_um",
+          "scale": 10,
+          "unit": "um"
+        },
+        {
+          "characteristic": "sep_tension_n",
+          "scale": 100,
+          "unit": "N"
+        }
+      ]
+    },
+    {
+      "code": "STK-3",
+      "type": "single",
+      "ops": [
+        8
+      ],
+      "slots": 1,
+      "pole": null,
+      "area": "assembly",
+      "scales": [
+        {
+          "characteristic": "align_mean_um",
+          "scale": 10,
+          "unit": "um"
+        },
+        {
+          "characteristic": "align_max_abs_um",
+          "scale": 10,
+          "unit": "um"
+        },
+        {
+          "characteristic": "sep_tension_n",
+          "scale": 100,
+          "unit": "N"
+        }
+      ]
+    },
+    {
+      "code": "STK-4",
+      "type": "single",
+      "ops": [
+        8
+      ],
+      "slots": 1,
+      "pole": null,
+      "area": "assembly",
+      "scales": [
+        {
+          "characteristic": "align_mean_um",
+          "scale": 10,
+          "unit": "um"
+        },
+        {
+          "characteristic": "align_max_abs_um",
+          "scale": 10,
+          "unit": "um"
+        },
+        {
+          "characteristic": "sep_tension_n",
+          "scale": 100,
+          "unit": "N"
+        }
+      ]
+    },
+    {
+      "code": "HIPOT-1",
+      "type": "single",
+      "ops": [
+        9
+      ],
+      "slots": 1,
+      "pole": null,
+      "area": "assembly",
+      "scales": [
+        {
+          "characteristic": "ir_mohm",
+          "scale": 10,
+          "unit": "MOhm"
+        },
+        {
+          "characteristic": "test_voltage_v",
+          "scale": 10,
+          "unit": "V"
+        },
+        {
+          "characteristic": "leak_ua",
+          "scale": 1000,
+          "unit": "uA"
+        },
+        {
+          "characteristic": "overhang_min_um",
+          "scale": 10,
+          "unit": "um"
+        }
+      ]
+    },
+    {
+      "code": "HIPOT-2",
+      "type": "single",
+      "ops": [
+        9
+      ],
+      "slots": 1,
+      "pole": null,
+      "area": "assembly",
+      "scales": [
+        {
+          "characteristic": "ir_mohm",
+          "scale": 10,
+          "unit": "MOhm"
+        },
+        {
+          "characteristic": "test_voltage_v",
+          "scale": 10,
+          "unit": "V"
+        },
+        {
+          "characteristic": "leak_ua",
+          "scale": 1000,
+          "unit": "uA"
+        },
+        {
+          "characteristic": "overhang_min_um",
+          "scale": 10,
+          "unit": "um"
+        }
+      ]
+    },
+    {
+      "code": "TAB-1",
+      "type": "single",
+      "ops": [
+        10
+      ],
+      "slots": 1,
+      "pole": null,
+      "area": "assembly",
+      "scales": [
+        {
+          "characteristic": "weld_time_ms",
+          "scale": 10,
+          "unit": "ms"
+        },
+        {
+          "characteristic": "weld_energy_j",
+          "scale": 10,
+          "unit": "J"
+        },
+        {
+          "characteristic": "amplitude_um",
+          "scale": 100,
+          "unit": "um"
+        },
+        {
+          "characteristic": "post_height_mm",
+          "scale": 1000,
+          "unit": "mm"
+        }
+      ]
+    },
+    {
+      "code": "TAB-2",
+      "type": "single",
+      "ops": [
+        10
+      ],
+      "slots": 1,
+      "pole": null,
+      "area": "assembly",
+      "scales": [
+        {
+          "characteristic": "weld_time_ms",
+          "scale": 100000,
+          "unit": "s"
+        },
+        {
+          "characteristic": "weld_energy_j",
+          "scale": 10,
+          "unit": "J"
+        },
+        {
+          "characteristic": "amplitude_um",
+          "scale": 100,
+          "unit": "um"
+        },
+        {
+          "characteristic": "post_height_mm",
+          "scale": 1000,
+          "unit": "mm"
+        }
+      ]
+    },
+    {
+      "code": "PKG-1",
+      "type": "single",
+      "ops": [
+        11
+      ],
+      "slots": 1,
+      "pole": null,
+      "area": "assembly",
+      "scales": [
+        {
+          "characteristic": "seal_temp_c",
+          "scale": 10,
+          "unit": "degC"
+        },
+        {
+          "characteristic": "seal_pressure_mpa",
+          "scale": 1000,
+          "unit": "MPa"
+        },
+        {
+          "characteristic": "seal_time_s",
+          "scale": 100,
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "code": "PKG-2",
+      "type": "single",
+      "ops": [
+        11
+      ],
+      "slots": 1,
+      "pole": null,
+      "area": "assembly",
+      "scales": [
+        {
+          "characteristic": "seal_temp_c",
+          "scale": 10,
+          "unit": "degC"
+        },
+        {
+          "characteristic": "seal_pressure_mpa",
+          "scale": 1000,
+          "unit": "MPa"
+        },
+        {
+          "characteristic": "seal_time_s",
+          "scale": 100,
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "code": "FILL-1",
+      "type": "single",
+      "ops": [
+        12
+      ],
+      "slots": 1,
+      "pole": null,
+      "area": "assembly",
+      "scales": [
+        {
+          "characteristic": "fill_g",
+          "scale": 100,
+          "unit": "g"
+        },
+        {
+          "characteristic": "pre_weight_g",
+          "scale": 10,
+          "unit": "g"
+        },
+        {
+          "characteristic": "post_weight_g",
+          "scale": 10,
+          "unit": "g"
+        },
+        {
+          "characteristic": "vacuum_kpa",
+          "scale": 10,
+          "unit": "kPa"
+        }
+      ]
+    },
+    {
+      "code": "FILL-2",
+      "type": "single",
+      "ops": [
+        12
+      ],
+      "slots": 1,
+      "pole": null,
+      "area": "assembly",
+      "scales": [
+        {
+          "characteristic": "fill_g",
+          "scale": 100,
+          "unit": "g"
+        },
+        {
+          "characteristic": "pre_weight_g",
+          "scale": 10,
+          "unit": "g"
+        },
+        {
+          "characteristic": "post_weight_g",
+          "scale": 10,
+          "unit": "g"
+        },
+        {
+          "characteristic": "vacuum_kpa",
+          "scale": 10,
+          "unit": "kPa"
+        }
+      ]
+    },
+    {
+      "code": "FILL-3",
+      "type": "single",
+      "ops": [
+        12
+      ],
+      "slots": 1,
+      "pole": null,
+      "area": "assembly",
+      "scales": [
+        {
+          "characteristic": "fill_g",
+          "scale": 100,
+          "unit": "g"
+        },
+        {
+          "characteristic": "pre_weight_g",
+          "scale": 10,
+          "unit": "g"
+        },
+        {
+          "characteristic": "post_weight_g",
+          "scale": 10,
+          "unit": "g"
+        },
+        {
+          "characteristic": "vacuum_kpa",
+          "scale": 10,
+          "unit": "kPa"
+        }
+      ]
+    },
+    {
+      "code": "FILL-4",
+      "type": "single",
+      "ops": [
+        12
+      ],
+      "slots": 1,
+      "pole": null,
+      "area": "assembly",
+      "scales": [
+        {
+          "characteristic": "fill_g",
+          "scale": 100,
+          "unit": "g"
+        },
+        {
+          "characteristic": "pre_weight_g",
+          "scale": 10,
+          "unit": "g"
+        },
+        {
+          "characteristic": "post_weight_g",
+          "scale": 10,
+          "unit": "g"
+        },
+        {
+          "characteristic": "vacuum_kpa",
+          "scale": 10,
+          "unit": "kPa"
+        }
+      ]
+    },
+    {
+      "code": "DEG-1",
+      "type": "single",
+      "ops": [
+        17
+      ],
+      "slots": 1,
+      "pole": null,
+      "area": "post",
+      "scales": [
+        {
+          "characteristic": "weight_loss_g",
+          "scale": 1000,
+          "unit": "g"
+        },
+        {
+          "characteristic": "vacuum_kpa",
+          "scale": 10,
+          "unit": "kPa"
+        },
+        {
+          "characteristic": "seal2_temp_c",
+          "scale": 10,
+          "unit": "degC"
+        }
+      ]
+    },
+    {
+      "code": "DEG-2",
+      "type": "single",
+      "ops": [
+        17
+      ],
+      "slots": 1,
+      "pole": null,
+      "area": "post",
+      "scales": [
+        {
+          "characteristic": "weight_loss_g",
+          "scale": 1000,
+          "unit": "g"
+        },
+        {
+          "characteristic": "vacuum_kpa",
+          "scale": 10,
+          "unit": "kPa"
+        },
+        {
+          "characteristic": "seal2_temp_c",
+          "scale": 10,
+          "unit": "degC"
+        }
+      ]
+    },
+    {
+      "code": "DEG-3",
+      "type": "single",
+      "ops": [
+        17
+      ],
+      "slots": 1,
+      "pole": null,
+      "area": "post",
+      "scales": [
+        {
+          "characteristic": "weight_loss_g",
+          "scale": 1000,
+          "unit": "g"
+        },
+        {
+          "characteristic": "vacuum_kpa",
+          "scale": 10,
+          "unit": "kPa"
+        },
+        {
+          "characteristic": "seal2_temp_c",
+          "scale": 10,
+          "unit": "degC"
+        }
+      ]
+    },
+    {
+      "code": "DEG-4",
+      "type": "single",
+      "ops": [
+        17
+      ],
+      "slots": 1,
+      "pole": null,
+      "area": "post",
+      "scales": [
+        {
+          "characteristic": "weight_loss_g",
+          "scale": 1000,
+          "unit": "g"
+        },
+        {
+          "characteristic": "vacuum_kpa",
+          "scale": 10,
+          "unit": "kPa"
+        },
+        {
+          "characteristic": "seal2_temp_c",
+          "scale": 10,
+          "unit": "degC"
+        }
+      ]
+    },
+    {
+      "code": "OCV-1",
+      "type": "single",
+      "ops": [
+        20,
+        22
+      ],
+      "slots": 1,
+      "pole": null,
+      "area": "post",
+      "scales": [
+        {
+          "characteristic": "ocv1_v",
+          "scale": 100000,
+          "unit": "V"
+        },
+        {
+          "characteristic": "ocv2_v",
+          "scale": 100000,
+          "unit": "V"
+        },
+        {
+          "characteristic": "ocv_drop_v",
+          "scale": 100000,
+          "unit": "V"
+        },
+        {
+          "characteristic": "acir_mohm",
+          "scale": 1000,
+          "unit": "mOhm"
+        },
+        {
+          "characteristic": "t_c",
+          "scale": 100,
+          "unit": "degC"
+        }
+      ]
+    },
+    {
+      "code": "OCV-2",
+      "type": "single",
+      "ops": [
+        20,
+        22
+      ],
+      "slots": 1,
+      "pole": null,
+      "area": "post",
+      "scales": [
+        {
+          "characteristic": "ocv1_v",
+          "scale": 1,
+          "unit": "uV"
+        },
+        {
+          "characteristic": "ocv2_v",
+          "scale": 1,
+          "unit": "uV"
+        },
+        {
+          "characteristic": "ocv_drop_v",
+          "scale": 1,
+          "unit": "uV"
+        },
+        {
+          "characteristic": "acir_mohm",
+          "scale": 1000,
+          "unit": "mOhm"
+        },
+        {
+          "characteristic": "t_c",
+          "scale": 100,
+          "unit": "degC"
+        }
+      ]
+    },
+    {
+      "code": "FIN-1",
+      "type": "single",
+      "ops": [
+        23
+      ],
+      "slots": 1,
+      "pole": null,
+      "area": "post",
+      "scales": [
+        {
+          "characteristic": "vis_ng_code",
+          "scale": 1,
+          "unit": "code"
+        },
+        {
+          "characteristic": "thickness_mm",
+          "scale": 1000,
+          "unit": "mm"
+        },
+        {
+          "characteristic": "weight_g",
+          "scale": 10,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "code": "FIN-2",
+      "type": "single",
+      "ops": [
+        23
+      ],
+      "slots": 1,
+      "pole": null,
+      "area": "post",
+      "scales": [
+        {
+          "characteristic": "vis_ng_code",
+          "scale": 1,
+          "unit": "code"
+        },
+        {
+          "characteristic": "thickness_mm",
+          "scale": 1000,
+          "unit": "mm"
+        },
+        {
+          "characteristic": "weight_g",
+          "scale": 10,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "code": "RACK-01",
+      "type": "long",
+      "ops": [
+        14,
+        15,
+        18,
+        19
+      ],
+      "slots": 28,
+      "pole": null,
+      "area": "formation",
+      "scales": [
+        {
+          "characteristic": "charge_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "discharge_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "soc_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "end_v",
+          "scale": 1000,
+          "unit": "V"
+        },
+        {
+          "characteristic": "max_temp_c",
+          "scale": 100,
+          "unit": "degC"
+        },
+        {
+          "characteristic": "coulombic_eff",
+          "scale": 10000,
+          "unit": "ratio"
+        }
+      ]
+    },
+    {
+      "code": "RACK-02",
+      "type": "long",
+      "ops": [
+        14,
+        15,
+        18,
+        19
+      ],
+      "slots": 28,
+      "pole": null,
+      "area": "formation",
+      "scales": [
+        {
+          "characteristic": "charge_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "discharge_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "soc_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "end_v",
+          "scale": 1000,
+          "unit": "V"
+        },
+        {
+          "characteristic": "max_temp_c",
+          "scale": 100,
+          "unit": "degC"
+        },
+        {
+          "characteristic": "coulombic_eff",
+          "scale": 10000,
+          "unit": "ratio"
+        }
+      ]
+    },
+    {
+      "code": "RACK-03",
+      "type": "long",
+      "ops": [
+        14,
+        15,
+        18,
+        19
+      ],
+      "slots": 28,
+      "pole": null,
+      "area": "formation",
+      "scales": [
+        {
+          "characteristic": "charge_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "discharge_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "soc_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "end_v",
+          "scale": 1000,
+          "unit": "V"
+        },
+        {
+          "characteristic": "max_temp_c",
+          "scale": 100,
+          "unit": "degC"
+        },
+        {
+          "characteristic": "coulombic_eff",
+          "scale": 10000,
+          "unit": "ratio"
+        }
+      ]
+    },
+    {
+      "code": "RACK-04",
+      "type": "long",
+      "ops": [
+        14,
+        15,
+        18,
+        19
+      ],
+      "slots": 28,
+      "pole": null,
+      "area": "formation",
+      "scales": [
+        {
+          "characteristic": "charge_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "discharge_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "soc_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "end_v",
+          "scale": 1000,
+          "unit": "V"
+        },
+        {
+          "characteristic": "max_temp_c",
+          "scale": 100,
+          "unit": "degC"
+        },
+        {
+          "characteristic": "coulombic_eff",
+          "scale": 10000,
+          "unit": "ratio"
+        }
+      ]
+    },
+    {
+      "code": "RACK-05",
+      "type": "long",
+      "ops": [
+        14,
+        15,
+        18,
+        19
+      ],
+      "slots": 28,
+      "pole": null,
+      "area": "formation",
+      "scales": [
+        {
+          "characteristic": "charge_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "discharge_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "soc_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "end_v",
+          "scale": 1000,
+          "unit": "V"
+        },
+        {
+          "characteristic": "max_temp_c",
+          "scale": 100,
+          "unit": "degC"
+        },
+        {
+          "characteristic": "coulombic_eff",
+          "scale": 10000,
+          "unit": "ratio"
+        }
+      ]
+    },
+    {
+      "code": "RACK-06",
+      "type": "long",
+      "ops": [
+        14,
+        15,
+        18,
+        19
+      ],
+      "slots": 28,
+      "pole": null,
+      "area": "formation",
+      "scales": [
+        {
+          "characteristic": "charge_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "discharge_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "soc_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "end_v",
+          "scale": 1000,
+          "unit": "V"
+        },
+        {
+          "characteristic": "max_temp_c",
+          "scale": 100,
+          "unit": "degC"
+        },
+        {
+          "characteristic": "coulombic_eff",
+          "scale": 10000,
+          "unit": "ratio"
+        }
+      ]
+    },
+    {
+      "code": "RACK-07",
+      "type": "long",
+      "ops": [
+        14,
+        15,
+        18,
+        19
+      ],
+      "slots": 28,
+      "pole": null,
+      "area": "formation",
+      "scales": [
+        {
+          "characteristic": "charge_ah",
+          "scale": 10,
+          "unit": "mAh"
+        },
+        {
+          "characteristic": "discharge_ah",
+          "scale": 10,
+          "unit": "mAh"
+        },
+        {
+          "characteristic": "soc_ah",
+          "scale": 10,
+          "unit": "mAh"
+        },
+        {
+          "characteristic": "end_v",
+          "scale": 1000,
+          "unit": "V"
+        },
+        {
+          "characteristic": "max_temp_c",
+          "scale": 100,
+          "unit": "degC"
+        },
+        {
+          "characteristic": "coulombic_eff",
+          "scale": 10000,
+          "unit": "ratio"
+        }
+      ]
+    },
+    {
+      "code": "RACK-08",
+      "type": "long",
+      "ops": [
+        14,
+        15,
+        18,
+        19
+      ],
+      "slots": 28,
+      "pole": null,
+      "area": "formation",
+      "scales": [
+        {
+          "characteristic": "charge_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "discharge_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "soc_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "end_v",
+          "scale": 1000,
+          "unit": "V"
+        },
+        {
+          "characteristic": "max_temp_c",
+          "scale": 100,
+          "unit": "degC"
+        },
+        {
+          "characteristic": "coulombic_eff",
+          "scale": 10000,
+          "unit": "ratio"
+        }
+      ]
+    },
+    {
+      "code": "RACK-09",
+      "type": "long",
+      "ops": [
+        14,
+        15,
+        18,
+        19
+      ],
+      "slots": 28,
+      "pole": null,
+      "area": "formation",
+      "scales": [
+        {
+          "characteristic": "charge_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "discharge_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "soc_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "end_v",
+          "scale": 1000,
+          "unit": "V"
+        },
+        {
+          "characteristic": "max_temp_c",
+          "scale": 100,
+          "unit": "degC"
+        },
+        {
+          "characteristic": "coulombic_eff",
+          "scale": 10000,
+          "unit": "ratio"
+        }
+      ]
+    },
+    {
+      "code": "RACK-10",
+      "type": "long",
+      "ops": [
+        14,
+        15,
+        18,
+        19
+      ],
+      "slots": 28,
+      "pole": null,
+      "area": "formation",
+      "scales": [
+        {
+          "characteristic": "charge_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "discharge_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "soc_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "end_v",
+          "scale": 1000,
+          "unit": "V"
+        },
+        {
+          "characteristic": "max_temp_c",
+          "scale": 100,
+          "unit": "degC"
+        },
+        {
+          "characteristic": "coulombic_eff",
+          "scale": 10000,
+          "unit": "ratio"
+        }
+      ]
+    },
+    {
+      "code": "RACK-11",
+      "type": "long",
+      "ops": [
+        14,
+        15,
+        18,
+        19
+      ],
+      "slots": 28,
+      "pole": null,
+      "area": "formation",
+      "scales": [
+        {
+          "characteristic": "charge_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "discharge_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "soc_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "end_v",
+          "scale": 1000,
+          "unit": "V"
+        },
+        {
+          "characteristic": "max_temp_c",
+          "scale": 100,
+          "unit": "degC"
+        },
+        {
+          "characteristic": "coulombic_eff",
+          "scale": 10000,
+          "unit": "ratio"
+        }
+      ]
+    },
+    {
+      "code": "RACK-12",
+      "type": "long",
+      "ops": [
+        14,
+        15,
+        18,
+        19
+      ],
+      "slots": 28,
+      "pole": null,
+      "area": "formation",
+      "scales": [
+        {
+          "characteristic": "charge_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "discharge_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "soc_ah",
+          "scale": 1000,
+          "unit": "Ah"
+        },
+        {
+          "characteristic": "end_v",
+          "scale": 1000,
+          "unit": "V"
+        },
+        {
+          "characteristic": "max_temp_c",
+          "scale": 100,
+          "unit": "degC"
+        },
+        {
+          "characteristic": "coulombic_eff",
+          "scale": 10000,
+          "unit": "ratio"
+        }
+      ]
+    },
+    {
+      "code": "AGE-PRE",
+      "type": "long",
+      "ops": [
+        13
+      ],
+      "slots": 540,
+      "pole": null,
+      "area": "formation",
+      "scales": []
+    },
+    {
+      "code": "AGE-HT",
+      "type": "long",
+      "ops": [
+        16
+      ],
+      "slots": 360,
+      "pole": null,
+      "area": "formation",
+      "scales": []
+    },
+    {
+      "code": "AGE-RT",
+      "type": "long",
+      "ops": [
+        21
+      ],
+      "slots": 2880,
+      "pole": null,
+      "area": "formation",
+      "scales": []
+    },
+    {
+      "code": "WH-1",
+      "type": "long",
+      "ops": [
+        24
+      ],
+      "slots": 360,
+      "pole": null,
+      "area": "warehouse",
+      "scales": []
+    },
+    {
+      "code": "CRN-A01",
+      "type": "logistics",
+      "ops": [],
+      "slots": 1,
+      "pole": null,
+      "area": "formation",
+      "scales": []
+    },
+    {
+      "code": "CRN-A02",
+      "type": "logistics",
+      "ops": [],
+      "slots": 1,
+      "pole": null,
+      "area": "formation",
+      "scales": []
+    },
+    {
+      "code": "CRN-W1",
+      "type": "logistics",
+      "ops": [
+        25
+      ],
+      "slots": 1,
+      "pole": null,
+      "area": "warehouse",
+      "scales": []
+    }
+  ],
+  "scalesNote": "scale 은 원값 = 값(unit) × scale 의 10의 거듭제곱, unit 은 설비가 값을 내는 태그 단위입니다. 대부분은 기준 단위(mdm.characteristics.uom)이고, OCV-2(uV), TAB-2(용접 시간 s), RACK-07(mAh)은 일부러 다른 단위로 냅니다 [가정, J9, process-units 9장]. Gateway와 FactorySim이 PlcUnits로 기준 단위로 바꿉니다(docs/plc-map.md 3.7절)",
+  "measure": [
+    {
+      "op": 8,
+      "characteristic": "align_mean_um",
+      "mean": 0,
+      "sd": 87,
+      "side": "both",
+      "ngRate": 0.004,
+      "reason": "STK_MISALIGN",
+      "_src": "정렬 오차 N(0, 87) 양측 ±250um [E 계산: 250/Φ⁻¹(0.998)], 한계는 업계 가이드 ±200~300um(RWTH PEM)의 가운데 [V, 고른 값은 가정]. 값은 셀 물리(delta + 측정 잡음 2um)"
+    },
+    {
+      "op": 8,
+      "characteristic": "align_max_abs_um",
+      "slot": 1,
+      "mean": 150,
+      "sd": 40,
+      "side": "none",
+      "ngRate": 0.0,
+      "reason": null,
+      "_src": "40장 중 최대 |오프셋|, 기록만 [E]. 값은 셀 물리가 aux 난수로 만들며 mean·sd 는 참고용(물리 모델이 쓰지 않음) [E]"
+    },
+    {
+      "op": 8,
+      "characteristic": "sep_tension_n",
+      "slot": 2,
+      "mean": 6.0,
+      "sd": 0.3,
+      "side": "none",
+      "ngRate": 0.0,
+      "reason": null,
+      "_src": "분리막 장력 평균 6.0 N, 표준편차 0.3 N [E]; 범위 2~10 N [V Sienovo]. 기록만"
+    },
+    {
+      "op": 9,
+      "characteristic": "ir_mohm",
+      "mean": 500,
+      "sd": 97,
+      "side": "lower",
+      "ngRate": 0.001,
+      "reason": "HIPOT_FAIL",
+      "_src": "절연저항 하한 200 MΩ [V 업계 블로그 Tycorun ≥200 MΩ 사례]. 값은 셀 물리(로그정규, 정상 중앙값 500 MΩ [E], 로그 산포 0.2966 [E 계산])이고 mean·sd 는 같은 불합격률을 정규로 근사한 참고용(물리 모델이 쓰지 않음) [E]"
+    },
+    {
+      "op": 9,
+      "characteristic": "test_voltage_v",
+      "slot": 1,
+      "mean": 250,
+      "sd": 0.1,
+      "side": "none",
+      "ngRate": 0.0,
+      "reason": null,
+      "_src": "시험 전압 250 V [P CJEE 2026 스택 250 V; V Hioki 100–500 V], 잡음 0.1 V [E]. 기록만"
+    },
+    {
+      "op": 9,
+      "characteristic": "leak_ua",
+      "slot": 2,
+      "mean": 0.5,
+      "sd": 0.15,
+      "side": "none",
+      "ngRate": 0.0,
+      "reason": null,
+      "_src": "누설 µA = 시험 전압 V ÷ 절연저항 MΩ, 계산(난수 없음) [E 계산]. 정상 중앙값 약 0.5 µA. mean·sd 는 참고용. 기록만. 태그 ×1000(0.001 µA) 은 최대 32.767 µA(250 V 에서 IR 7.6 MΩ 이상). 물리 모델의 최저 IR 은 약 35 MΩ(u_hp 1e-9, burr 14 µm, 잡음 −6σ), 누설 약 7 µA"
+    },
+    {
+      "op": 9,
+      "characteristic": "overhang_min_um",
+      "slot": 3,
+      "mean": 410,
+      "sd": 54,
+      "side": "lower",
+      "ngRate": 0.0,
+      "reason": "OVERHANG_LOW",
+      "_src": "최소 오버행(코너 4개 중 최소) µm, P09 Hi-pot 스테이션에 X선 검사가 붙은 결합 설비로 봄 [가정; 실제 라인은 별도 검사 공정 V Nikon, Zeiss] (P2 Task 8, 보고서 14번). 값은 셀 물리: 500 - |delta| - 20 × max(z1..z4), 코너 산포 20 µm [E], aux 8 draw. 설비가 하한 100 µm 로 판정 [V 최소 오버행 100 µm 권고 — IEEE 1725 원문 미확인], OVERHANG_LOW. 정렬 한계 ±250 안이면 500 - 250 - 60 ≫ 100 이라 불량 약 0 [계산]. mean 410·sd 54 = 500 - E|delta|(69.4) - 20 × E[max 4](1.03), sd √(87²(1 - 2/π) + 20² × 0.49) 는 참고용(물리 모델이 쓰지 않음) [E 계산]. 태그 ×10(0.1 µm), int16 최대 ±3,276.7 µm"
+    },
+    {
+      "op": 10,
+      "characteristic": "weld_time_ms",
+      "kind": "wear",
+      "wearPer1000": 0.1,
+      "mean": 400,
+      "sd": 15,
+      "side": "upper",
+      "ngRate": 0.003,
+      "reason": "WELD_WINDOW",
+      "_src": "초음파 탭 용접 시간. 실험 범위 0.3–0.9 s [P MDPI Metals], 평균 400 ms sd 15 [E]. 공구(혼) 마모 = 같은 에너지에 시간 증가 [V Herrmann]: 평균이 설비의 PM 뒤 측정 셀 수(MachineModel.Uses) 1,000개마다 0.1 ms 오름(kind wear) [E]. 상한 441.2 ms [E 계산: 400 + 2.748 × 15 → 새 혼에서 0.3 %], PM(10일, 약 40,000셀 [E 계산]; demo-busy 실측 처리량으로는 약 35,700셀) 직전 약 0.66 % [E 계산]. PM 끝나면 Uses 0 [가정]. 설비 판정, WELD_WINDOW. 태그 TAB-1 ×10 ms, TAB-2 는 다른 태그 단위 사례로 s ×100,000(0.01 ms, 짝보다 촘촘; 원값이 TAB-1 과 달라지게) [가정]"
+    },
+    {
+      "op": 10,
+      "characteristic": "weld_energy_j",
+      "slot": 1,
+      "mean": 600,
+      "sd": 10,
+      "side": "none",
+      "ngRate": 0.0,
+      "reason": null,
+      "_src": "용접 에너지 600 J [P ScienceDirect 2024 최적 600 J], sd 10 [E]. 양산 에너지 창은 공개 자료 없음 [미확인]: 기록만. 보조 난수열 2 draw. 태그 ×10 J(보조 int16, 3,276.7 J 까지)"
+    },
+    {
+      "op": 10,
+      "characteristic": "amplitude_um",
+      "slot": 2,
+      "mean": 45,
+      "sd": 0.5,
+      "side": "none",
+      "ngRate": 0.0,
+      "reason": null,
+      "_src": "진폭 45 µm [P 40–50 µm], sd 0.5 [E]. 기록만. 보조 난수열 2 draw. 태그 ×100 um(보조 int16, 327.67 µm 까지)"
+    },
+    {
+      "op": 10,
+      "characteristic": "post_height_mm",
+      "slot": 3,
+      "mean": 1.2,
+      "sd": 0.02,
+      "side": "both",
+      "ngRate": 0.0,
+      "reason": "WELD_WINDOW",
+      "_src": "용접 후 높이 1.20 mm, sd 0.02 [E], 한계 1.10–1.30 mm(±0.10) [가정]: 5σ 라 불량 기여 0에 가까움. 설비 판정, WELD_WINDOW(용접 품질창의 두 번째 행). 옛 용접 저항 weld_mohm 은 폐기(인라인 용접 저항 측정의 공개 근거 없음, 보고서 10번). 보조 난수열 2 draw. 태그 ×1000 mm"
+    },
+    {
+      "op": 11,
+      "characteristic": "seal_temp_c",
+      "mean": 190,
+      "sd": 1.78,
+      "side": "both",
+      "ngRate": 0.005,
+      "reason": "SEAL_LEAK",
+      "_src": "실링 온도 평균 190 °C [V ANR 190 °C], 한계 185~195 °C(±5 °C) [가정](온도 범위 근거 160–230 °C [P RSC Adv. 2016], 실링기 ±2 °C [V Xiaowei]), sd 1.78 [E 계산: ±5 °C 양측에서 0.5%]. 설비 판정, SEAL_LEAK. 태그 ×10"
+    },
+    {
+      "op": 11,
+      "characteristic": "seal_pressure_mpa",
+      "slot": 1,
+      "mean": 0.75,
+      "sd": 0.02,
+      "side": "both",
+      "ngRate": 0.0,
+      "reason": "SEAL_LEAK",
+      "_src": "실링 압력 평균 0.75 MPa(ANR 범위의 가운데 값 [가정]), sd 0.02 [E], 한계 0.5–1.0 MPa [V ANR 시험 조건]. 한계가 12σ 이상 떨어져 불량 기여 0에 가까움(공정 합 0.5% 는 온도). 설비 판정, SEAL_LEAK. 태그 ×1000"
+    },
+    {
+      "op": 11,
+      "characteristic": "seal_time_s",
+      "slot": 2,
+      "mean": 3.0,
+      "sd": 0.02,
+      "side": "both",
+      "ngRate": 0.0,
+      "reason": "SEAL_LEAK",
+      "_src": "실링 시간 평균 3.0 s, sd 0.02 [E], 한계 2.5–3.5 s [가정](근거 1–12 s [P], 3 s [V ANR]). 한계가 25σ 떨어져 불량 기여 0에 가까움. 설비 판정, SEAL_LEAK. 태그 ×100"
+    },
+    {
+      "op": 11,
+      "characteristic": "peel_n_15mm",
+      "area": "summary",
+      "slot": 1,
+      "every": 10,
+      "mean": 95,
+      "sd": 5,
+      "side": "lower",
+      "ngRate": 0.0,
+      "reason": "SEAL_PEEL_LOW",
+      "_src": "파우치 실링 박리 강도 표본, 트레이 Summary 칸 1(셀이 아니라 실행당 한 값). 트레이 10개마다 1개, 셀 번호 첫 값 기준 [가정]. 평균 95, sd 5 N/15mm [E](필름 초기 강도 80–110 N/15mm [V ANR]). MES 판정 하한 40 N/15mm [V Pengjin 디개싱 실링 강도 ≥40 N/15mm 를 준용, 가정]: 11σ 떨어져 불량 거의 0. NG 면 셀 폐기 없이 그 lot 에 Hold(SEAL_PEEL_LOW). 파괴 시험이지만 가상 표본이라 표본 셀을 빼지 않음 [가정](표본 셀을 따로 빼는 흐름은 범위 밖). 태그 ×1000"
+    },
+    {
+      "op": 12,
+      "characteristic": "fill_g",
+      "mean": 200,
+      "sd": 0.5,
+      "side": "both",
+      "ngRate": 0.002,
+      "reason": "FILL_QTY",
+      "_src": "주액량 = 주액 후 무게 − 주액 전 무게. 평균 200 g [가정], sd 0.5 g [E 계산: 정밀도 ±0.5–1 % [V Tmax, TOB] 를 3σ 로 → σ 0.33–0.67 g], 한계 ±3.09σ = ±1.545 g → 198.45–201.55 g [계산: FILL_QTY 0.2 % 유지]. Ah당 주액량 기준은 공개 자료 없음 [미확인]. 설비 판정. 태그 ×100 g"
+    },
+    {
+      "op": 12,
+      "characteristic": "pre_weight_g",
+      "slot": 1,
+      "mean": 880,
+      "sd": 2,
+      "side": "none",
+      "ngRate": 0.0,
+      "reason": null,
+      "_src": "주액 전 셀 무게 880 g, sd 2 [E]. 기록만. 보조 난수열 2 draw. 태그 ×10 g(보조 int16, 3,276.7 g 까지)"
+    },
+    {
+      "op": 12,
+      "characteristic": "post_weight_g",
+      "slot": 2,
+      "kind": "sum",
+      "of": [
+        "pre_weight_g",
+        "fill_g"
+      ],
+      "mean": 1080,
+      "sd": 0,
+      "side": "none",
+      "ngRate": 0.0,
+      "reason": null,
+      "_src": "주액 후 셀 무게 = 주액 전 무게 + 주액량(양자화 전), 계산이라 난수 없음(kind sum, 판정 G11). mean·sd 는 쓰지 않음. 기록만. 태그 ×10 g(보조 int16, 3,276.7 g 까지)"
+    },
+    {
+      "op": 12,
+      "characteristic": "vacuum_kpa",
+      "slot": 3,
+      "mean": -95,
+      "sd": 0.5,
+      "side": "none",
+      "ngRate": 0.0,
+      "reason": null,
+      "_src": "주액 진공도 −95 kPa [V −95 kPa 이하], sd 0.5 [E]. 기록만. 보조 난수열 2 draw. 태그 ×10 kPa"
+    },
+    {
+      "op": 14,
+      "characteristic": "charge_ah",
+      "mean": 25.6,
+      "sd": 0.12,
+      "side": "none",
+      "ngRate": 0.0,
+      "reason": null,
+      "_src": "Pre-charge 충전량 = 0.32 × 충전 전 용량(80 Ah) = 25.6 Ah: 목표 SOC 32 % [P 1차 화성 SOC 30–40 %; 목표 30–35 %] (P2 Task 8, 보고서 15번; 옛 0.10). 값은 셀 물리(physics.v2 measure.capacity.14 + 채널 편차)이고 mean·sd 는 참고용 [E 계산]. 기록만"
+    },
+    {
+      "op": 15,
+      "characteristic": "charge_ah",
+      "mean": 92,
+      "sd": 1.2,
+      "side": "none",
+      "ngRate": 0.0,
+      "reason": null,
+      "_src": "화성 충전량. 물리가 켜진 라인은 1.15 × q_charge + N(0, 1.108) Ah 에 충방전 채널 고정 편차 N(0, 0.10) Ah 를 더합니다(P2 Task 3). 0019 부터 기록만: FORM_V_FAULT 는 종료 전압(slot 1)으로 판정합니다. RACK-07 이 mAh ×10 으로 보내므로 int32 셀 칸(slot 0)에 남습니다 (P2 Task 4)"
+    },
+    {
+      "op": 15,
+      "characteristic": "end_v",
+      "slot": 1,
+      "mean": 4.2,
+      "sd": 0.00422,
+      "side": "lower",
+      "ngRate": 0.012,
+      "reason": "FORM_V_FAULT",
+      "_src": "화성 종료 전압 4.20 V [P US10794960B2 4.2 V 충전], 충전량 1σ 당 0.0040 V [E]. 하한 4.191 V. 1 mV 태그가 반올림하므로 NG 경계는 4.1905 V [E 계산: (4.1905 - 4.200)/0.00422 = -2.25σ, 1.22 %, 목표 1.2 %]. sd 0.00422 = 0.0040 × 1.2/1.136842, 물리 모델의 실제 산포 [E 계산]. 물리가 켜진 라인은 P15 충전량(채널 편차 제외, 판정 G8)에서 계산(FormationModel.EndV, 난수 없음). 설비 판정. 태그 ×1000 V(보조 int16, 1 mV) (P2 Task 4)"
+    },
+    {
+      "op": 15,
+      "characteristic": "max_temp_c",
+      "slot": 2,
+      "mean": 26.5,
+      "sd": 0.4,
+      "side": "upper",
+      "ngRate": 0.0001,
+      "reason": "FORM_TEMP_HIGH",
+      "_src": "화성 중 최고 셀 온도 25 °C + ΔT, ΔT ~ N(1.5, 0.4) [V 첫 충전 중 상승 <3 °C 권장 batterydesign; 평균·산포 E]. 상한 28.0 °C [V 25 °C + 3 °C], 3.75σ 로 약 0.01 % [E 계산]. 보조 난수열 2 draw. 설비 판정. 태그 ×100 degC (P2 Task 4)"
+    },
+    {
+      "op": 15,
+      "characteristic": "coulombic_eff",
+      "slot": 3,
+      "mean": 0.92,
+      "sd": 0.003,
+      "side": "none",
+      "ngRate": 0.0,
+      "reason": null,
+      "_src": "화성 쿨롱 효율 N(0.92, 0.003) [6.2절 Q_irr 8 % 가정; 산포 E]. 보조 난수열 2 draw. 기록만. 태그 ×10000(1.0 = 10000, 보조 int16) (P2 Task 4)"
+    },
+    {
+      "op": 17,
+      "characteristic": "weight_loss_g",
+      "mean": 2.0,
+      "sd": 0.25,
+      "side": "upper",
+      "ngRate": 0.002,
+      "reason": "DEGAS_SEAL",
+      "_src": "디개싱 무게 감소 평균 2.0 g, sd 0.25, 상한 2.72 g(0.2 %). 공개값 없음 [미확인] → 이 코드 값을 정본으로 둠 [가정]; spec/cell-physics.md 의 0.72 g 식은 M3 이후 후보. 설비 판정. 태그 ×1000 g"
+    },
+    {
+      "op": 17,
+      "characteristic": "vacuum_kpa",
+      "slot": 1,
+      "mean": -95,
+      "sd": 0.5,
+      "side": "none",
+      "ngRate": 0.0,
+      "reason": null,
+      "_src": "디개싱 진공도 −95 kPa [V Pengjin], sd 0.5 [E]. 기록만. 보조 난수열 2 draw. 태그 ×10 kPa"
+    },
+    {
+      "op": 17,
+      "characteristic": "seal2_temp_c",
+      "slot": 2,
+      "mean": 190,
+      "sd": 1.0,
+      "side": "none",
+      "ngRate": 0.0,
+      "reason": null,
+      "_src": "2차 실링 온도 190 °C, sd 1.0 [E]. 기록만. 보조 난수열 2 draw. 태그 ×10 degC"
+    },
+    {
+      "op": 18,
+      "characteristic": "discharge_ah",
+      "mean": 81,
+      "sd": 1.25,
+      "side": "lower",
+      "ngRate": 0.008,
+      "reason": "CAP_LOW"
+    },
+    {
+      "op": 19,
+      "characteristic": "soc_ah",
+      "mean": 24,
+      "sd": 0.3,
+      "side": "none",
+      "ngRate": 0.0,
+      "reason": null
+    },
+    {
+      "op": 20,
+      "characteristic": "ocv1_v",
+      "mean": 3.48,
+      "sd": 0.0015,
+      "side": "none",
+      "ngRate": 0.0,
+      "reason": null,
+      "_src": "OCV1 은 셀 물리가 만들고(mean·sd 는 물리가 꺼진 라인용) 기록만 합니다. OCV-1 은 V ×100,000(10 µV, Hioki BT3562A 6 V 레인지 분해능 [V]), OCV-2 는 µV ×1. 정확도 ±0.01 % rdg ±3 dgt ≈ ±0.39 mV @3.55 V [E 계산], 읽기 잡음 0.20 mV [가정] (P2 Task 3)"
+    },
+    {
+      "op": 20,
+      "characteristic": "acir_mohm",
+      "slot": 1,
+      "mean": 0.5,
+      "sd": 0.03,
+      "side": "none",
+      "ngRate": 0.0,
+      "reason": null,
+      "_src": "P20 ACIR. 물리가 켜진 라인은 셀 참값(cell:{stack_code}:x, physics acir 0.50 ± 0.03 mΩ [E])에 측정기 잡음 N(0, 0.002 mΩ) [E] 를 더하고(보조 난수열), P22 와 같은 참값을 읽습니다. mean·sd 는 물리가 꺼진 라인용. 기록만. 태그 ×1000 mOhm(보조 int16, 32.767 mΩ 까지) (P2 Task 3)"
+    },
+    {
+      "op": 20,
+      "characteristic": "t_c",
+      "slot": 2,
+      "mean": 25.0,
+      "sd": 0.5,
+      "side": "none",
+      "ngRate": 0.0,
+      "reason": null,
+      "_src": "OCV1 측정 온도 T1. 물리가 켜진 라인은 트레이의 측정 온도 T1(physics temps.measureMeanC 25 °C, measureSdC 0.5)에 측정기 온도 센서 잡음 N(0, 0.1 °C) [E] 를 더합니다(보조 난수열). mean·sd 는 물리가 꺼진 라인용. 기록만. 태그 ×100 degC(보조 int16, 327.67 °C 까지) (P2 Task 3)"
+    },
+    {
+      "op": 22,
+      "characteristic": "ocv2_v",
+      "mean": 3.477,
+      "sd": 0.00162,
+      "side": "both",
+      "ngRate": 0.0,
+      "reason": "OCV_RANGE",
+      "mesNgRate": 0.002,
+      "mesReason": "OCV_NG",
+      "_src": "OCV2 는 셀 물리가 만들고(mean·sd 는 참고용) 설비는 범위 3.40~3.70 V 만 판정합니다(접촉·범위 확인용, SOC 30% 3.55 V 둘레 [E], NCM SOC 30–50% OCV 3.6–3.75 V [E]); 범위 이탈 OCV_RANGE 는 거의 0 이라 ngRate 0. P22 의 목표 0.2% 는 MES 판정의 강하 불량(트레이 중앙값 + 2.4 mV, OCV_NG, 0015 OcvJudge)이라 설비 판정 칸과 따로 mesNgRate·mesReason 에 둡니다 [가정]"
+    },
+    {
+      "op": 22,
+      "characteristic": "acir_mohm",
+      "slot": 1,
+      "mean": 0.5,
+      "sd": 0.03,
+      "side": "none",
+      "ngRate": 0.0,
+      "reason": null,
+      "_src": "ACIR 은 셀 물리가 만듭니다(mean·sd 는 쓰지 않음, P2 Task 3): 셀 참값(cell:{stack_code}:x, physics acir 0.50 ± 0.03 mΩ [E: 대형 NCM 0.2–1.0 mΩ E; LFP 272 Ah 0.12 ± 0.05 mΩ @1 kHz V Lishen])에 측정기 잡음 N(0, 0.002 mΩ) [E; 분해능 0.1 µΩ V Hioki BT3562A] (보조 난수열), P20 과 같은 참값. mean·sd 는 물리가 꺼진 라인용. 기록만, 등급(GradeRule) 입력. 태그 ×1000 mOhm(보조 int16, 32.767 mΩ 까지)"
+    },
+    {
+      "op": 22,
+      "characteristic": "t_c",
+      "slot": 2,
+      "mean": 25.0,
+      "sd": 0.5,
+      "side": "none",
+      "ngRate": 0.0,
+      "reason": null,
+      "_src": "OCV2 측정 온도 T2. 물리가 켜진 라인은 트레이의 측정 온도 T2(physics temps.measureMeanC 25 °C, measureSdC 0.5)에 측정기 온도 센서 잡음 N(0, 0.1 °C) [E] 를 더합니다(보조 난수열). mean·sd 는 물리가 꺼진 라인용. 기록만. 태그 ×100 degC(보조 int16, 327.67 °C 까지)"
+    },
+    {
+      "op": 23,
+      "characteristic": "vis_ng_code",
+      "kind": "code",
+      "codes": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "codeRate": 0.004,
+      "mean": 0,
+      "sd": 0,
+      "side": "upper",
+      "ngRate": 0.004,
+      "reason": "FINAL_VIS",
+      "_src": "외관 NG 코드: 0 정상, 1 DENT, 2 SCRATCH, 3 SEAL_EDGE, 4 TAB_DAMAGE [가정]. 코드 비율 0.4% (FINAL_VIS 0.4% 유지) [가정], 네 코드 같은 비율 [가정]. 규격 usl 0. mean·sd 는 쓰지 않음(kind code). 설비 판정. 태그 ×1"
+    },
+    {
+      "op": 23,
+      "characteristic": "thickness_mm",
+      "slot": 1,
+      "mean": 11.0,
+      "sd": 0.05,
+      "side": "none",
+      "ngRate": 0.0,
+      "reason": null,
+      "_src": "셀 두께 평균 11.00 mm, sd 0.05 [E]. 셀 두께 공차는 공개 자료 없음 [미확인] → 규격 행 없음, 기록만. 태그 ×1000(보조 int16, 32.767 mm 까지)"
+    },
+    {
+      "op": 23,
+      "characteristic": "weight_g",
+      "slot": 2,
+      "mean": 1050,
+      "sd": 3,
+      "side": "none",
+      "ngRate": 0.0,
+      "reason": null,
+      "_src": "셀 무게 평균 1,050 g, sd 3 [E]. 셀 무게 공차는 공개 자료 없음 [미확인] → 규격 행 없음, 기록만. 태그 ×10(보조 int16, 3,276.7 g 까지)"
+    }
+  ],
+  "measureNote": "평균, 표준편차는 [가정]. 불량률 합 4.3% [계산, J25] (0019 부터 P15 최고 온도 0.01 % 를 더해 4.31 %). 합은 ngRate(설비 판정)와 mesNgRate(MES 판정, P22 OCV_NG 0.2 % 하나)를 더한 값. record-only(side none)는 불량 0. P09·P22 표준편차는 규격 한계에서 목표 불량률이 나오게 맞춘 값 [가정, Task 10]. P11 은 실링 온도·압력·시간, P23 은 외관 NG 코드(kind code)·두께·무게(P1 Task 6, 항목별 _src). area summary 행은 셀 값이 아니라 그 공정 Summary 칸(slot 1~)의 실행당 값이고 every 실행마다 한 번 냅니다(P2 Task 1: P11 박리 표본)",
+  "physics": {
+    "file": "physics.v2.json",
+    "timeScale": 100,
+    "_note": "셀 물리 모델(FactorySim.Physics, config/physics.v2.json, physics.file)이 P08, P09, P14, P15, P18, P19, P20, P22 측정값을 숨은 상태에서 만듭니다. 나머지(P10, P11, P12, P17, P23)는 measure[] 분포 그대로입니다. timeScale 은 공장 1시간이 물리 몇 시간인지이고 line1 은 1, line1-ci 는 대기를 1/100 로 줄였으므로 100 [가정]. P22 설비는 OCV2 범위(3.40~3.70 V)만 판정하고, 강하 판정(트레이 중앙값 + 2.4mV, ocv_drop_v 규격 행)과 K 는 MES 가 합니다(0015). measure[] 의 P22 ocv2_v mean/sd 는 쓰지 않습니다. P20·P22 acir_mohm 은 셀의 ACIR 참값(cell:{stack_code}:x) + 측정기 잡음, t_c 는 트레이 측정 온도(P20 T1, P22 T2) + 센서 잡음이고, P14·P15·P18·P19 용량에는 충방전 채널(랙, 랙 자리, 트레이 위치)의 고정 편차를 더합니다(P2 Task 3)"
+  },
+  "alarms": [
+    {
+      "type": "roll",
+      "code": "WEB_BREAK",
+      "priority": 1
+    },
+    {
+      "type": "roll",
+      "code": "TENSION_HIGH",
+      "priority": 2
+    },
+    {
+      "type": "roll",
+      "code": "TENSION_LOW",
+      "priority": 2
+    },
+    {
+      "type": "roll",
+      "code": "SPEED_DEVIATION",
+      "priority": 3
+    },
+    {
+      "type": "roll",
+      "code": "DRYER_TEMP_DEV",
+      "priority": 2
+    },
+    {
+      "type": "roll",
+      "code": "THICKNESS_OOS",
+      "priority": 2
+    },
+    {
+      "type": "roll",
+      "code": "UNWIND_EMPTY",
+      "priority": 3
+    },
+    {
+      "type": "roll",
+      "code": "DOOR_OPEN",
+      "priority": 4
+    },
+    {
+      "type": "batch",
+      "code": "MIXER_OVERLOAD",
+      "priority": 1
+    },
+    {
+      "type": "batch",
+      "code": "VISCOSITY_HIGH",
+      "priority": 2
+    },
+    {
+      "type": "batch",
+      "code": "VACUUM_LOW",
+      "priority": 2
+    },
+    {
+      "type": "batch",
+      "code": "TEMP_DEVIATION",
+      "priority": 2
+    },
+    {
+      "type": "batch",
+      "code": "LEVEL_LOW",
+      "priority": 3
+    },
+    {
+      "type": "batch",
+      "code": "VALVE_FAULT",
+      "priority": 2
+    },
+    {
+      "type": "batch",
+      "code": "AGITATOR_STOP",
+      "priority": 1
+    },
+    {
+      "type": "batch",
+      "code": "LID_OPEN",
+      "priority": 4
+    },
+    {
+      "type": "single",
+      "code": "TI_TIMEOUT",
+      "priority": 3
+    },
+    {
+      "type": "single",
+      "code": "TRAY_JAM",
+      "priority": 2
+    },
+    {
+      "type": "single",
+      "code": "VISION_FAIL",
+      "priority": 3
+    },
+    {
+      "type": "single",
+      "code": "PROBE_CONTACT_FAIL",
+      "priority": 2
+    },
+    {
+      "type": "single",
+      "code": "VACUUM_LOSS",
+      "priority": 2
+    },
+    {
+      "type": "single",
+      "code": "SERVO_FAULT",
+      "priority": 1
+    },
+    {
+      "type": "single",
+      "code": "BARCODE_NOREAD",
+      "priority": 3
+    },
+    {
+      "type": "single",
+      "code": "DOOR_OPEN",
+      "priority": 4
+    },
+    {
+      "type": "single",
+      "code": "RECIPE_MISMATCH",
+      "priority": 2
+    },
+    {
+      "type": "long",
+      "code": "CHANNEL_FAULT",
+      "priority": 2
+    },
+    {
+      "type": "long",
+      "code": "OVER_TEMP",
+      "priority": 1
+    },
+    {
+      "type": "long",
+      "code": "CONTACT_FAIL",
+      "priority": 2
+    },
+    {
+      "type": "long",
+      "code": "POWER_DIP",
+      "priority": 1
+    },
+    {
+      "type": "long",
+      "code": "CHAMBER_DOOR",
+      "priority": 4
+    },
+    {
+      "type": "long",
+      "code": "TRAY_MISPLACED",
+      "priority": 3
+    },
+    {
+      "type": "long",
+      "code": "COMM_LOSS",
+      "priority": 2
+    },
+    {
+      "type": "long",
+      "code": "SENSOR_DRIFT",
+      "priority": 3
+    },
+    {
+      "type": "logistics",
+      "code": "FORK_JAM",
+      "priority": 1
+    },
+    {
+      "type": "logistics",
+      "code": "POSITION_ERROR",
+      "priority": 2
+    },
+    {
+      "type": "logistics",
+      "code": "LOAD_NOT_PRESENT",
+      "priority": 2
+    },
+    {
+      "type": "logistics",
+      "code": "DOUBLE_LOAD",
+      "priority": 1
+    },
+    {
+      "type": "logistics",
+      "code": "AISLE_OBSTRUCTED",
+      "priority": 2
+    },
+    {
+      "type": "logistics",
+      "code": "DRIVE_FAULT",
+      "priority": 1
+    },
+    {
+      "type": "logistics",
+      "code": "ENCODER_ERROR",
+      "priority": 3
+    },
+    {
+      "type": "logistics",
+      "code": "SAFETY_SCAN",
+      "priority": 4
+    }
+  ],
+  "alarmsNote": "[가정] 유형당 8~9개. 양산 코드표는 공개되지 않았습니다",
+  "tools": [
+    {
+      "code": "DIE-C1-A",
+      "notcher": "NOTCH-C1",
+      "initialStrokes": 400000,
+      "mounted": true
+    },
+    {
+      "code": "DIE-C1-B",
+      "notcher": "NOTCH-C1",
+      "initialStrokes": 0,
+      "mounted": false
+    },
+    {
+      "code": "DIE-C1-C",
+      "notcher": "NOTCH-C1",
+      "initialStrokes": 0,
+      "mounted": false
+    },
+    {
+      "code": "DIE-C2-A",
+      "notcher": "NOTCH-C2",
+      "initialStrokes": 1200000,
+      "mounted": true
+    },
+    {
+      "code": "DIE-C2-B",
+      "notcher": "NOTCH-C2",
+      "initialStrokes": 0,
+      "mounted": false
+    },
+    {
+      "code": "DIE-C2-C",
+      "notcher": "NOTCH-C2",
+      "initialStrokes": 0,
+      "mounted": false
+    },
+    {
+      "code": "DIE-A1-A",
+      "notcher": "NOTCH-A1",
+      "initialStrokes": 800000,
+      "mounted": true
+    },
+    {
+      "code": "DIE-A1-B",
+      "notcher": "NOTCH-A1",
+      "initialStrokes": 0,
+      "mounted": false
+    },
+    {
+      "code": "DIE-A1-C",
+      "notcher": "NOTCH-A1",
+      "initialStrokes": 0,
+      "mounted": false
+    },
+    {
+      "code": "DIE-A2-A",
+      "notcher": "NOTCH-A2",
+      "initialStrokes": 1600000,
+      "mounted": true
+    },
+    {
+      "code": "DIE-A2-B",
+      "notcher": "NOTCH-A2",
+      "initialStrokes": 0,
+      "mounted": false
+    },
+    {
+      "code": "DIE-A2-C",
+      "notcher": "NOTCH-A2",
+      "initialStrokes": 0,
+      "mounted": false
+    }
+  ],
+  "toolsNote": "[가정] 노칭기마다 3개, 장착 1개. 초기 타수는 교체 시점이 사전 가동 안에 어긋나게 흩어 둔 값입니다",
+  "materialLots": [
+    {
+      "material": "NCM",
+      "kind": "cathode_active",
+      "uom": "kg",
+      "perCell": 0.45,
+      "shelfLifeDays": 365,
+      "lotQty": 1000,
+      "lots": 65,
+      "inBom": false
+    },
+    {
+      "material": "GRAPHITE",
+      "kind": "anode_active",
+      "uom": "kg",
+      "perCell": 0.26,
+      "shelfLifeDays": 365,
+      "lotQty": 1000,
+      "lots": 38,
+      "inBom": false
+    },
+    {
+      "material": "CB",
+      "kind": "conductive",
+      "uom": "kg",
+      "perCell": 0.015,
+      "shelfLifeDays": 365,
+      "lotQty": 90,
+      "lots": 24,
+      "inBom": false
+    },
+    {
+      "material": "PVDF",
+      "kind": "binder",
+      "uom": "kg",
+      "perCell": 0.015,
+      "shelfLifeDays": 365,
+      "lotQty": 90,
+      "lots": 24,
+      "inBom": false
+    },
+    {
+      "material": "CMC",
+      "kind": "binder",
+      "uom": "kg",
+      "perCell": 0.006,
+      "shelfLifeDays": 365,
+      "lotQty": 50,
+      "lots": 18,
+      "inBom": false
+    },
+    {
+      "material": "NMP",
+      "kind": "solvent",
+      "uom": "kg",
+      "perCell": 0.35,
+      "shelfLifeDays": 365,
+      "lotQty": 1050,
+      "lots": 48,
+      "inBom": false
+    },
+    {
+      "material": "AL-FOIL",
+      "kind": "foil",
+      "uom": "m2",
+      "perCell": 0.3,
+      "shelfLifeDays": 730,
+      "lotQty": 2000,
+      "lots": 22,
+      "inBom": false
+    },
+    {
+      "material": "CU-FOIL",
+      "kind": "foil",
+      "uom": "m2",
+      "perCell": 0.34,
+      "shelfLifeDays": 730,
+      "lotQty": 2000,
+      "lots": 25,
+      "inBom": false
+    },
+    {
+      "material": "SEPARATOR",
+      "kind": "separator",
+      "uom": "m",
+      "perCell": 3.0,
+      "shelfLifeDays": 365,
+      "lotQty": 10000,
+      "lots": 44,
+      "inBom": true
+    },
+    {
+      "material": "TAB",
+      "kind": "tab",
+      "uom": "ea",
+      "perCell": 2,
+      "shelfLifeDays": 730,
+      "lotQty": 10000,
+      "lots": 29,
+      "inBom": true
+    },
+    {
+      "material": "POUCH-FILM",
+      "kind": "pouch_film",
+      "uom": "m2",
+      "perCell": 0.45,
+      "shelfLifeDays": 365,
+      "lotQty": 2000,
+      "lots": 33,
+      "inBom": true
+    },
+    {
+      "material": "ELECTROLYTE",
+      "kind": "electrolyte",
+      "uom": "kg",
+      "perCell": 0.2,
+      "shelfLifeDays": 180,
+      "lotQty": 500,
+      "lots": 58,
+      "inBom": true
+    }
+  ],
+  "materialLotsNote": "[계산] lots = ceil(340셀/시간 x 24시간 x 16공장일 x perCell x 1.1 / lotQty). perCell, lotQty, shelfLifeDays 는 [가정]. CB·PVDF·NMP 의 lotQty 는 P01 양극 한 배치(3,000셀)가 쓰는 양의 배수(CB·PVDF 45kg의 2배=90kg, NMP 1,050kg의 1배)로 잡았다 [가정]: 한 배치가 건드리는 lot 이 재료마다 하나라서, 양극 P01 의 입력 lot 이 PLC 입력칸 6칸을 넘지 않는다(NCM 2~3 + CB·PVDF·NMP 각 1) [CI 전용: 공급 트럭이 없어 16공장일 재고]",
+  "cranes": [
+    {
+      "code": "CRN-A01",
+      "serves": [
+        "FILL-1",
+        "FILL-2",
+        "FILL-3",
+        "FILL-4",
+        "AGE-PRE",
+        "RACK-01",
+        "RACK-02",
+        "RACK-03",
+        "RACK-04",
+        "RACK-05",
+        "RACK-06",
+        "RACK-07",
+        "RACK-08",
+        "RACK-09",
+        "RACK-10",
+        "RACK-11",
+        "RACK-12",
+        "AGE-HT",
+        "DEG-1",
+        "DEG-2",
+        "DEG-3",
+        "DEG-4",
+        "REST",
+        "OCV-1",
+        "OCV-2"
+      ]
+    },
+    {
+      "code": "CRN-A02",
+      "serves": [
+        "OCV-1",
+        "OCV-2",
+        "AGE-RT"
+      ]
+    },
+    {
+      "code": "CRN-W1",
+      "serves": [
+        "FIN-1",
+        "FIN-2",
+        "WH-1",
+        "DOCK-1"
+      ]
+    }
+  ],
+  "cranesNote": "serves = 크레인이 닿는 위치(설비 코드는 그 설비의 포트). 운반은 집는 곳과 내리는 곳 둘 다(both its pick and its put) 한 크레인의 serves 안에 있을 때만 그 크레인에 배정됩니다(J40, 컨트롤러 판정). OCV→FIN 은 단품 설비 사이 컨베이어 이동(J20)이라 크레인 이동이 아닙니다. 랙과 REST 는 A01 전용, OCV 포트만 A01·A02 가 함께 닿습니다 [가정: 3D 통로 배치]",
+  "locations": [
+    {
+      "name": "pre_aging",
+      "pattern": "PRE-%",
+      "kind": "aging_position",
+      "equipment": "AGE-PRE",
+      "count": 540
+    },
+    {
+      "name": "charge_racks",
+      "pattern": "RACK-%-P%",
+      "kind": "rack_position",
+      "equipment": null,
+      "count": 336
+    },
+    {
+      "name": "ht_aging",
+      "pattern": "HT-%",
+      "kind": "aging_position",
+      "equipment": "AGE-HT",
+      "count": 360
+    },
+    {
+      "name": "rt_aging",
+      "pattern": "RT-%",
+      "kind": "aging_position",
+      "equipment": "AGE-RT",
+      "count": 2880
+    },
+    {
+      "name": "rest",
+      "pattern": "REST-%",
+      "kind": "aging_position",
+      "equipment": null,
+      "count": 80
+    },
+    {
+      "name": "warehouse",
+      "pattern": "WH-0%",
+      "kind": "warehouse_slot",
+      "equipment": "WH-1",
+      "count": 360
+    },
+    {
+      "name": "equipment_ports",
+      "pattern": "%-PORT",
+      "kind": "equipment_port",
+      "equipment": null,
+      "count": 22
+    },
+    {
+      "name": "dock",
+      "pattern": "DOCK-%",
+      "kind": "port",
+      "equipment": null,
+      "count": 1
+    },
+    {
+      "name": "raw_warehouse",
+      "pattern": "RM-%",
+      "kind": "raw_slot",
+      "equipment": null,
+      "count": 40
+    },
+    {
+      "name": "incoming_inspection_wait",
+      "pattern": "QC-%",
+      "kind": "qc_slot",
+      "equipment": null,
+      "count": 10
+    },
+    {
+      "name": "quarantine",
+      "pattern": "QUAR-%",
+      "kind": "quarantine_slot",
+      "equipment": null,
+      "count": 5
+    },
+    {
+      "name": "line_side",
+      "pattern": "LINE-SIDE-%",
+      "kind": "line_side",
+      "equipment": null,
+      "count": 2
+    }
+  ],
+  "recipes": [
+    {
+      "op": 1,
+      "version": 1,
+      "parameters": []
+    },
+    {
+      "op": 2,
+      "version": 1,
+      "parameters": []
+    },
+    {
+      "op": 3,
+      "version": 1,
+      "parameters": [
+        {
+          "parameter": "line_speed_m_min",
+          "target": 60,
+          "uom": "m/min",
+          "_src": "도공 속도 60 m/min, 허용 30–100 [V Hirano]"
+        },
+        {
+          "parameter": "dryer_zone1_c",
+          "target": 80,
+          "uom": "degC",
+          "_src": "건조로 1구역 80 °C [P MDPI Processes 9:2009 연구 예]"
+        },
+        {
+          "parameter": "dryer_zone2_c",
+          "target": 100,
+          "uom": "degC",
+          "_src": "건조로 2구역 100 °C [P MDPI Processes 9:2009 연구 예]"
+        },
+        {
+          "parameter": "dryer_zone3_c",
+          "target": 120,
+          "uom": "degC",
+          "_src": "건조로 3구역 120 °C [P MDPI Processes 9:2009 연구 예]"
+        }
+      ]
+    },
+    {
+      "op": 4,
+      "version": 1,
+      "parameters": [
+        {
+          "parameter": "line_speed_m_min",
+          "target": 80,
+          "uom": "m/min",
+          "_src": "압연 속도 80 m/min [가정]"
+        },
+        {
+          "parameter": "line_pressure_ton_cm",
+          "target": 6.4,
+          "uom": "t/cm",
+          "_src": "선압 6.4 t/cm [V komachine 최고값 — 상한으로만]"
+        }
+      ]
+    },
+    {
+      "op": 5,
+      "version": 1,
+      "parameters": []
+    },
+    {
+      "op": 6,
+      "version": 1,
+      "parameters": []
+    },
+    {
+      "op": 7,
+      "version": 1,
+      "parameters": []
+    },
+    {
+      "op": 8,
+      "version": 1,
+      "parameters": []
+    },
+    {
+      "op": 9,
+      "version": 1,
+      "parameters": []
+    },
+    {
+      "op": 10,
+      "version": 1,
+      "parameters": [
+        {
+          "parameter": "weld_energy_j",
+          "target": 600,
+          "uom": "J",
+          "_src": "용접 에너지 600 J [P]"
+        },
+        {
+          "parameter": "amplitude_um",
+          "target": 45,
+          "uom": "um",
+          "_src": "진폭 45 µm [P]"
+        }
+      ]
+    },
+    {
+      "op": 11,
+      "version": 1,
+      "parameters": [
+        {
+          "parameter": "seal_temp_c",
+          "target": 190,
+          "uom": "degC",
+          "_src": "실링 온도 190 °C [V ANR 시험 조건]. 허용 185–195(±5 °C) [가정]"
+        },
+        {
+          "parameter": "seal_pressure_mpa",
+          "target": 0.75,
+          "uom": "MPa",
+          "_src": "실링 압력 0.75 MPa = ANR 시험 조건 0.5–1.0 MPa [V ANR]의 가운데 값 [가정]"
+        },
+        {
+          "parameter": "seal_time_s",
+          "target": 3.0,
+          "uom": "s",
+          "_src": "실링 시간 3.0 s [V ANR 시험 조건 3 s]"
+        }
+      ]
+    },
+    {
+      "op": 12,
+      "version": 1,
+      "parameters": [
+        {
+          "parameter": "vacuum_kpa",
+          "target": -95,
+          "uom": "kPa",
+          "_src": "주액 진공도 −95 kPa [V]"
+        }
+      ]
+    },
+    {
+      "op": 13,
+      "version": 1,
+      "parameters": []
+    },
+    {
+      "op": 14,
+      "version": 1,
+      "parameters": [
+        {
+          "parameter": "target_soc_pct",
+          "target": 32,
+          "uom": "%",
+          "_src": "예비 충전 목표 SOC 32 % [P 30–40 %]"
+        }
+      ]
+    },
+    {
+      "op": 15,
+      "version": 1,
+      "parameters": [
+        {
+          "parameter": "charge_end_v",
+          "target": 4.2,
+          "uom": "V",
+          "_src": "화성 충전 종료 전압 4.20 V [P]"
+        },
+        {
+          "parameter": "c_rate",
+          "target": 0.1,
+          "uom": "C",
+          "_src": "화성 전류 0.1 C [V C/20–C/10]"
+        }
+      ]
+    },
+    {
+      "op": 16,
+      "version": 1,
+      "parameters": [
+        {
+          "parameter": "chamber_temp_c",
+          "target": 60,
+          "uom": "degC",
+          "_src": "고온 숙성 챔버 60 °C [V LGES 60–70]"
+        }
+      ]
+    },
+    {
+      "op": 17,
+      "version": 1,
+      "parameters": []
+    },
+    {
+      "op": 18,
+      "version": 1,
+      "parameters": []
+    },
+    {
+      "op": 19,
+      "version": 1,
+      "parameters": []
+    },
+    {
+      "op": 20,
+      "version": 1,
+      "parameters": []
+    },
+    {
+      "op": 21,
+      "version": 1,
+      "parameters": [
+        {
+          "parameter": "rack_temp_c",
+          "target": 25,
+          "uom": "degC",
+          "_src": "상온 숙성 랙 25 °C [가정]"
+        }
+      ]
+    },
+    {
+      "op": 22,
+      "version": 1,
+      "parameters": []
+    },
+    {
+      "op": 23,
+      "version": 1,
+      "parameters": []
+    },
+    {
+      "op": 24,
+      "version": 1,
+      "parameters": []
+    },
+    {
+      "op": 25,
+      "version": 1,
+      "parameters": []
+    }
+  ],
+  "recipesNote": "설비가 가진 레시피(P2 Task 7, 보고서 13번): 공정마다 버전과 파라미터 설정값. FactorySim 의 복사본이고 정본은 MES(mdm.recipes, mdm.recipe_parameters, db/seed/line1.sql). 설비는 Track-in 때 버전(머리 워드 22)과 파라미터의 CRC-16(워드 23, RecipeChecksum: 이름 순서로 \"이름=값;\" ASCII, CRC-16/CCITT-FALSE [가정])을 보내고, MES 는 허가할 버전과 그 파라미터 체크섬이 다르면 RECIPE_MISMATCH(23)로 거부합니다. 파라미터가 없는 공정은 빈 집합의 체크섬 0xFFFF. 허용 범위(lsl/usl)는 MES 에만 있습니다. SeedTests.Line_recipes_match_seed 가 둘을 맞춰 봅니다."
+}

@@ -1,0 +1,34 @@
+<div id="app">
+  <div id="stage">
+    <svg id="poster" role="img" aria-label="공장 배치 그림. 앞줄에 전극동과 드라이룸, 가운데 물류 척추, 뒷줄에 서쪽부터 화성, 후공정, 창고가 있습니다."></svg>
+    <p id="msg" hidden></p>
+  </div>
+
+  <header id="bar">
+    <div class="brand"><b>ProvingLine</b><span>공장 3D 초안</span></div>
+    <div class="seg" id="zones" role="group" aria-label="구역"></div>
+    <button class="tool" id="btnIso" aria-pressed="false">구역만 보기</button>
+    <span class="spacer"></span>
+    <button class="tool" id="btnViews" aria-expanded="false" aria-controls="views">보기</button>
+    <div class="seg" id="views" role="group" aria-label="보기 설정"></div>
+  </header>
+
+  <div id="legend">
+    <p id="note">초안. 움직임은 예시이고 아직 MES와 연결되지 않았습니다</p>
+    <p id="bgnote">조립 8라인 공장입니다. 데이터로 움직이는 것은 라인 1뿐입니다. 회색으로 어둡게 둔 라인 2~8(화성 통로 16줄 중 14줄, 창고 2줄 중 1줄 포함)은 다른 라인 배경이고 시뮬레이션 밖입니다.</p>
+  </div>
+
+  <div id="dock" role="group" aria-label="보여 주기">
+    <button class="act" id="btnFollow">트레이 따라가기</button>
+    <button class="act" id="btnQuar">격리 범위 보기</button>
+  </div>
+
+  <aside id="panel" aria-label="설명" tabindex="-1" hidden></aside>
+
+  <div id="followHud" hidden aria-live="polite"></div>
+  <div id="anchor" hidden aria-hidden="true"></div>
+  <div id="dutyTags" aria-hidden="true"></div>
+  <div id="hover" hidden aria-hidden="true"></div>
+
+  <nav id="strip" aria-label="공정 띠 P01부터 P25까지"></nav>
+</div>

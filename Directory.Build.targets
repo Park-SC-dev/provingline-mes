@@ -1,0 +1,23 @@
+<Project>
+  <!--
+    A host's appsettings*.json go beside its own binaries only. Left to the defaults, every project that references a host (the tests, Plant.Checkpoint)
+    would receive them as well, and with several hosts referenced one host's file would land in place of another's.
+  -->
+  <ItemGroup Condition="'$(UsingMicrosoftNETSdkWeb)' == 'true'">
+    <Content Update="appsettings*.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
+  <Target Name="CopyOwnAppSettings" AfterTargets="CopyFilesToOutputDirectory" Condition="'$(UsingMicrosoftNETSdkWeb)' == 'true'">
+    <ItemGroup>
+      <_OwnAppSettings Include="$(MSBuildProjectDirectory)/appsettings*.json" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_OwnAppSettings)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="PublishOwnAppSettings" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(UsingMicrosoftNETSdkWeb)' == 'true'">
+    <ItemGroup>
+      <_OwnAppSettingsToPublish Include="$(MSBuildProjectDirectory)/appsettings*.json" />
+      <ResolvedFileToPublish Include="@(_OwnAppSettingsToPublish)" RelativePath="%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+</Project>
